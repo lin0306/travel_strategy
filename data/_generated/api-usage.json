@@ -1,10 +1,10 @@
 {
   "daily": {
-    "period": "2026-11-22",
+    "period": "2026-11-23",
     "apis": {
       "geocoder": {
-        "requests": 18,
-        "units": 18,
+        "requests": 21,
+        "units": 21,
         "quota": 10000
       },
       "place_search": {
@@ -14,13 +14,13 @@
       }
     }
   },
-  "updatedAt": "2026-11-22T16:00:35",
+  "updatedAt": "2026-11-23T01:21:59",
   "monthly": {
     "period": "2026-11",
     "apis": {
       "amap_place": {
-        "requests": 60,
-        "units": 60,
+        "requests": 82,
+        "units": 82,
         "quota": null
       }
     }
