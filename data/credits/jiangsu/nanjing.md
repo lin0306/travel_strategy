@@ -1,36 +1,47 @@
 # 南京 · 数据来源与图片版权
 
-> 生成于 2026-11-21 · 城市数据最后更新 2026-11-14
+> 生成于 2026-11-22 · 城市数据最后更新 2026-11-14
 
 ## 概览
 
 - 省份：江苏
 - adcode：320100
-- POI 数量：57
+- POI 数量：69
 
 ## 文本内容来源
 
 | POI | 来源标题 | 类型 | 抓取日期 |
 |-----|---------|------|---------|
+| 南京抗日航空烈士纪念馆 | [南京文旅信息服务平台·抗日航空烈士纪念馆](https://m.njlyw.cn/website/web/ScenicDetail?i=965) | gov | 2026-11-22 |
 | 朝天宫（南京市博物馆） | [百度百科·朝天宫](https://baike.baidu.com/item/%E6%9C%9D%E5%A4%A9%E5%AE%AB) | wiki | 2026-09-23 |
 | 大报恩寺遗址公园 | [百度百科·大报恩寺](https://baike.baidu.com/item/%E5%A4%A7%E6%8A%A5%E6%81%A9%E5%AF%BA) | wiki | 2026-09-23 |
+| 南京民间抗日战争博物馆 | [南京民间抗日战争博物馆·一个收藏抗战记忆的人，和一间博物馆的十九年](http://1937nanjing.org/news/shishiyaowen/2025/0917/5617.html) | official | 2026-11-22 |
 | 夫子庙—秦淮河 | [百度百科·夫子庙](https://baike.baidu.com/item/%E5%A4%AB%E5%AD%90%E5%BA%99) | wiki | 2026-09-23 |
 | 甘熙故居（南京市民俗博物馆） | [百度百科·甘熙故居](https://baike.baidu.com/item/%E7%94%98%E7%86%99%E6%95%85%E5%B1%85) | wiki | 2026-09-23 |
+| 高淳陶瓷博物馆 | [高淳发布·来高淳，逛四馆](http://mp.weixin.qq.com/s?__biz=Mzg4MDUzODE5Mw==&mid=2247905166&idx=1&sn=1879325fdeb57ffe26f603d04ae89dfb) | gov | 2026-11-22 |
+| 江宁织造博物馆 | [南京本地宝·2026南京景点门票与开放时间（江宁织造博物馆）](https://m.nj.bendibao.com/tour/jingdianbao/) | media | 2026-11-22 |
 | 鸡鸣寺 | [百度百科·鸡鸣寺](https://baike.baidu.com/item/%E9%B8%A1%E9%B8%A3%E5%AF%BA) | wiki | 2026-09-23 |
 | 灵谷寺 | [百度百科·灵谷寺](https://baike.baidu.com/item/%E7%81%B5%E8%B0%B7%E5%AF%BA) | wiki | 2026-09-23 |
 | 美龄宫 | [百度百科·美龄宫](https://baike.baidu.com/item/%E7%BE%8E%E9%BE%84%E5%AE%AB) | wiki | 2026-09-23 |
+| 南京明故宫遗址公园 | [Trip.com·南京明故宫遗址公园](https://hk.trip.com/moments/poi-nanjing-ming-palace-ruins-park-80129) | travel-platform | 2026-11-22 |
 | 明孝陵 | [百度百科·明孝陵](https://baike.baidu.com/item/%E6%98%8E%E5%AD%9D%E9%99%B5) | wiki | 2026-09-23 |
 | 莫愁湖 | [百度百科·莫愁湖](https://baike.baidu.com/item/%E8%8E%AB%E6%84%81%E6%B9%96) | wiki | 2026-09-23 |
+| 南京地质博物馆 | [南京地质博物馆保姆级攻略（微信公众号）](http://mp.weixin.qq.com/s?__biz=MzI3NzI3NzcxMQ==&mid=2247485460&idx=1&sn=08552392a3c937e091a48da04f30c734) | media | 2026-11-22 |
+| 南京钢铁博物馆 | [百度百科·南京钢铁博物馆](https://baike.baidu.com/item/%E5%8D%97%E4%BA%AC%E9%92%A2%E9%93%81%E5%8D%9A%E7%89%A9%E9%A6%86/61306750) | wiki | 2026-11-22 |
 | 侵华日军南京大屠杀遇难同胞纪念馆 | [百度百科·侵华日军南京大屠杀遇难同胞纪念馆](https://baike.baidu.com/item/%E4%BE%B5%E5%8D%8E%E6%97%A5%E5%86%9B%E5%8D%97%E4%BA%AC%E5%A4%A7%E5%B1%A0%E6%9D%80%E9%81%87%E9%9A%BE%E5%90%8C%E8%83%9E%E7%BA%AA%E5%BF%B5%E9%A6%86) | wiki | 2026-09-23 |
 | 南京博物院 | [百度百科·南京博物院](https://baike.baidu.com/item/%E5%8D%97%E4%BA%AC%E5%8D%9A%E7%89%A9%E9%99%A2) | wiki | 2026-09-23 |
 | 南京长江大桥 | [百度百科·南京长江大桥](https://baike.baidu.com/item/%E5%8D%97%E4%BA%AC%E9%95%BF%E6%B1%9F%E5%A4%A7%E6%A1%A5) | wiki | 2026-09-23 |
 | 牛首山·佛顶宫 | [百度百科·牛首山](https://baike.baidu.com/item/%E7%89%9B%E9%A6%96%E5%B1%B1) | wiki | 2026-09-23 |
 | 总统府（中国近代史遗址博物馆） | [百度百科·总统府](https://baike.baidu.com/item/%E6%80%BB%E7%BB%9F%E5%BA%9C) | wiki | 2026-09-23 |
 | 浦口火车站旧址 | [百度百科·浦口火车站](https://baike.baidu.com/item/%E6%B5%A6%E5%8F%A3%E7%81%AB%E8%BD%A6%E7%AB%99) | wiki | 2026-09-23 |
+| 求雨山文化名人纪念馆 | [求雨山文化名人纪念馆官网·参观公告](https://www.njqys.com/index.html) | official | 2026-11-22 |
 | 栖霞寺 | [百度百科·栖霞寺](https://baike.baidu.com/item/%E6%A0%96%E9%9C%9E%E5%AF%BA) | wiki | 2026-09-23 |
 | 六朝博物馆 | [百度百科·六朝博物馆](https://baike.baidu.com/item/%E5%85%AD%E6%9C%9D%E5%8D%9A%E7%89%A9%E9%A6%86) | wiki | 2026-09-23 |
 | 明城墙·台城（解放门段） | [百度百科·南京城墙](https://baike.baidu.com/item/%E5%8D%97%E4%BA%AC%E5%9F%8E%E5%A2%99) | wiki | 2026-09-23 |
+| 南京天生桥风景名胜区 | [去哪儿·南京天生桥值得去吗](https://travelnews.qunar.com/ugc/nanjing-tiansheng-bridge-spring-trip) | travel-platform | 2026-11-22 |
 | 玄武湖 | [百度百科·玄武湖](https://baike.baidu.com/item/%E7%8E%84%E6%AD%A6%E6%B9%96) | wiki | 2026-09-23 |
+| 阳山碑材（明文化村） | [南京文旅信息服务平台·明文化村（阳山碑材）景区](https://www.njlyw.cn/websitenew/web/ScenicDetail?i=1091) | gov | 2026-11-22 |
+| 渡江胜利纪念馆 | [南京文旅信息服务平台·渡江胜利纪念馆](https://njlyw.cn/websitenew/web/ScenicDetail?i=1311) | gov | 2026-11-22 |
 | 燕子矶 | [百度百科·燕子矶](https://baike.baidu.com/item/%E7%87%95%E5%AD%90%E7%9F%B6) | wiki | 2026-09-23 |
 | 颐和路公馆区 | [百度百科·颐和路](https://baike.baidu.com/item/%E9%A2%90%E5%92%8C%E8%B7%AF) | wiki | 2026-09-23 |
 | 阅江楼 | [百度百科·阅江楼](https://baike.baidu.com/item/%E9%98%85%E6%B1%9F%E6%A5%BC) | wiki | 2026-09-23 |
@@ -55,6 +66,7 @@
 | 章云板鸭 | [百度百科·南京板鸭](https://baike.baidu.com/item/%E5%8D%97%E4%BA%AC%E6%9D%BF%E9%B8%AD) | wiki | 2026-09-23 |
 | 晨光1865创意产业园 | [百度百科·金陵机器制造局](https://baike.baidu.com/item/%E9%87%91%E9%99%B5%E6%9C%BA%E5%99%A8%E5%88%B6%E9%80%A0%E5%B1%80) | wiki | 2026-09-23 |
 | 德基美术馆 | [百度百科·德基广场](https://baike.baidu.com/item/%E5%BE%B7%E5%9F%BA%E5%B9%BF%E5%9C%BA) | wiki | 2026-09-23 |
+| 江苏省美术馆（长江路新馆） | [江苏省美术馆官网](https://www.jsmsg.com/) | official | 2026-11-22 |
 | 老门东 | [百度百科·老门东](https://baike.baidu.com/item/%E8%80%81%E9%97%A8%E4%B8%9C) | wiki | 2026-09-23 |
 | 南京眼步行桥 | [百度百科·南京眼](https://baike.baidu.com/item/%E5%8D%97%E4%BA%AC%E7%9C%BC) | wiki | 2026-09-23 |
 | 南京保利大剧院 | [百度百科·南京保利大剧院](https://baike.baidu.com/item/%E5%8D%97%E4%BA%AC%E4%BF%9D%E5%88%A9%E5%A4%A7%E5%89%A7%E9%99%A2) | wiki | 2026-09-23 |
@@ -95,6 +107,12 @@
 | 甘熙故居（南京市民俗博物馆） | Cangminzho | CC BY-SA 4.0 | [wikimedia](https://commons.wikimedia.org/wiki/File:Garden,_Gan_Xi_residence.jpg) |
 | 甘熙故居（南京市民俗博物馆） | No machine-readable author provided. Px820~commonswiki assum | CC BY-SA 3.0 | [wikimedia](https://commons.wikimedia.org/wiki/File:Minzoku.jpg) |
 | 甘熙故居（南京市民俗博物馆） | Zhangzhugang | CC BY-SA 4.0 | [wikimedia](https://commons.wikimedia.org/) |
+| 江宁织造博物馆 | Berthe | CC BY-SA 3.0 | [wikimedia](https://commons.wikimedia.org/wiki/File:Jiangning_weaving_government_Museum_2013d1.jpg) |
+| 江宁织造博物馆 | Berthe | CC BY-SA 3.0 | [wikimedia](https://commons.wikimedia.org/wiki/File:Jiangning_weaving_government_Museum_2013d2.jpg) |
+| 江宁织造博物馆 | 猫猫的日记本 | CC BY-SA 3.0 | [wikimedia](https://commons.wikimedia.org/wiki/File:Jiangning_zhizaofu_in_Nanjing_2012-10.JPG) |
+| 江宁织造博物馆 | 猫猫的日记本 | CC BY-SA 3.0 | [wikimedia](https://commons.wikimedia.org/wiki/File:Model_of_Jiangning_Weaving_Government_01_2013-05.JPG) |
+| 江宁织造博物馆 | 猫猫的日记本 | CC BY-SA 3.0 | [wikimedia](https://commons.wikimedia.org/wiki/File:Model_of_Jiangning_Weaving_Government_02_2013-05.JPG) |
+| 江宁织造博物馆 | 猫猫的日记本 | CC BY-SA 3.0 | [wikimedia](https://commons.wikimedia.org/wiki/File:Model_of_Jiangning_Weaving_Government_03_2013-05.JPG) |
 | 鸡鸣寺 | Chainwit. | CC BY 4.0 | [wikimedia](https://commons.wikimedia.org/wiki/File:Jiming_Temple_Nanjing_-_%E5%8D%97%E4%BA%AC_%E9%B8%A1%E9%B8%A3%E5%AF%BA_(2024)_-_img_01.jpg) |
 | 鸡鸣寺 | Chainwit. | CC BY 4.0 | [wikimedia](https://commons.wikimedia.org/wiki/File:Jiming_Temple_Nanjing_-_%E5%8D%97%E4%BA%AC_%E9%B8%A1%E9%B8%A3%E5%AF%BA_(2024)_-_img_03.jpg) |
 | 灵谷寺 | 蘇一品 | CC BY-SA 2.5 | [wikimedia](https://commons.wikimedia.org/wiki/File:Fireflies_at_Linggu_Temple,_20160627.jpg) |
@@ -102,10 +120,22 @@
 | 美龄宫 | 钉钉 | CC BY-SA 4.0 | [wikimedia](https://commons.wikimedia.org/wiki/File:Meiling_Gong_10.jpg) |
 | 美龄宫 | 钉钉 | CC BY-SA 4.0 | [wikimedia](https://commons.wikimedia.org/wiki/File:Meiling_Gong_2.jpg) |
 | 美龄宫 | 钉钉 | CC BY-SA 4.0 | [wikimedia](https://commons.wikimedia.org/wiki/File:Meiling_Gong_4.jpg) |
+| 南京明故宫遗址公园 | Yumeto | CC BY-SA 4.0 | [wikimedia](https://commons.wikimedia.org/wiki/File:20231123_Model_of_the_Ming_palace_in_the_Ming_Palace_Ruins_Park.jpg) |
+| 南京明故宫遗址公园 | Yumeto | CC BY-SA 4.0 | [wikimedia](https://commons.wikimedia.org/wiki/File:20231123_Site_of_the_Fengtian_Hall.jpg) |
+| 南京明故宫遗址公园 | Yumeto | CC BY-SA 4.0 | [wikimedia](https://commons.wikimedia.org/wiki/File:20231123_Site_of_the_Huagai_Hall.jpg) |
+| 南京明故宫遗址公园 | Yumeto | CC BY-SA 4.0 | [wikimedia](https://commons.wikimedia.org/wiki/File:20231123_Site_of_the_Jinshen_Hall.jpg) |
+| 南京明故宫遗址公园 | Ryuch | CC BY-SA 3.0 | [wikimedia](https://commons.wikimedia.org/wiki/File:Ming-palace.JPG) |
+| 南京明故宫遗址公园 | Suicasmo | CC0 | [wikimedia](https://commons.wikimedia.org/wiki/File:Ming_Palace,_Nanjing_20250503-1.jpg) |
 | 明孝陵 | Zhangzhugang | CC BY-SA 4.0 | [wikimedia](https://www.wikidata.org/wiki/Q28769) |
 | 莫愁湖 | Unknown authorUnknown author | CC BY-SA 3.0 | [wikimedia](https://commons.wikimedia.org/wiki/File:Mochou_Lake_-_cropped.jpg) |
 | 莫愁湖 | 东京村子 | CC BY-SA 3.0 | [wikimedia](https://commons.wikimedia.org/wiki/File:%E5%8D%97%E4%BA%AC%E8%8E%AB%E6%84%81%E6%B9%96_-_panoramio.jpg) |
 | 莫愁湖 | 东京村子 | CC BY-SA 3.0 | [wikimedia](https://commons.wikimedia.org/wiki/File:%E5%8D%97%E4%BA%AC%E8%8E%AB%E6%84%81%E6%B9%96_-_panoramio_(2).jpg) |
+| 南京地质博物馆 | Shallowell | CC BY-SA 4.0 | [wikimedia](https://commons.wikimedia.org/wiki/File:Kiangyousteus_yohu_-_150524515.JPG) |
+| 南京地质博物馆 | Shallowell | CC BY-SA 4.0 | [wikimedia](https://commons.wikimedia.org/wiki/File:Nanjing_Geological_Museum,_Old_Buiding-_150524601.JPG) |
+| 南京地质博物馆 | James St. John | CC BY 2.0 | [wikimedia](https://commons.wikimedia.org/wiki/File:Brooksella_alternata_fossil_sponges_(%22star_cobbles%22)_(Conasauga_Formation,_Middle_Cambrian;_Coosa_River_Valley,_Alabama,_USA).jpg) |
+| 南京地质博物馆 | John A. Cunningham, Kelly Vargas, Zongjun Yin, Stefan Bengts | CC BY 3.0 | [wikimedia](https://commons.wikimedia.org/wiki/File:Fossils_from_the_Weng%27an_biota.jpg) |
+| 南京地质博物馆 | Phil Barden | CC BY 4.0 | [wikimedia](https://commons.wikimedia.org/wiki/File:Protoceratomyrmex_revelatus_NIGP172002_specimen_tags.jpg) |
+| 南京地质博物馆 | Schmidt et al 2022 | CC BY 4.0 | [wikimedia](https://commons.wikimedia.org/wiki/File:Vascular_plants_and_fungi_Fig39_whole.jpg) |
 | 侵华日军南京大屠杀遇难同胞纪念馆 | Jim Bowen from Zhenhai, China | CC BY 2.0 | [wikimedia](https://commons.wikimedia.org/) |
 | 侵华日军南京大屠杀遇难同胞纪念馆 | Jim Bowen from Zhenhai, China | CC BY 2.0 | [wikimedia](https://commons.wikimedia.org/) |
 | 侵华日军南京大屠杀遇难同胞纪念馆 | Jim Bowen from Zhenhai, China | CC BY 2.0 | [wikimedia](https://commons.wikimedia.org/) |
@@ -137,10 +167,28 @@
 | 六朝博物馆 | Yumeto | CC BY-SA 4.0 | [wikimedia](https://commons.wikimedia.org/) |
 | 明城墙·台城（解放门段） | alexrudd | CC BY-SA 2.0 | [wikimedia](https://commons.wikimedia.org/wiki/File:Nanjing_View.png) |
 | 明城墙·台城（解放门段） | 史氏 | CC BY 3.0 | [wikimedia](https://commons.wikimedia.org/wiki/File:%E5%8D%97%E4%BA%AC%E6%98%8E%E5%9F%8E%E5%A2%99-%E5%8F%B0%E5%9F%8E%E6%AE%B5_-_panoramio.jpg) |
+| 南京天生桥风景名胜区 | Kcx36 | CC BY-SA 4.0 | [wikimedia](https://commons.wikimedia.org/wiki/File:%E4%BA%91%E5%8D%97%E7%9C%81%E5%A4%A7%E7%90%86%E5%B7%9E%E5%BC%A5%E6%B8%A1%E5%8E%BF%E5%A4%A9%E7%94%9F%E6%A1%A51.jpg) |
+| 南京天生桥风景名胜区 | Kcx36 | CC BY-SA 4.0 | [wikimedia](https://commons.wikimedia.org/wiki/File:%E4%BA%91%E5%8D%97%E7%9C%81%E5%A4%A7%E7%90%86%E5%B7%9E%E5%BC%A5%E6%B8%A1%E5%8E%BF%E5%A4%A9%E7%94%9F%E6%A1%A52.jpg) |
+| 南京天生桥风景名胜区 | Kcx36 | CC BY-SA 4.0 | [wikimedia](https://commons.wikimedia.org/wiki/File:%E5%8D%97%E6%B6%A7%E5%8E%BF%E5%A4%A9%E7%94%9F%E6%A1%A5_01.jpg) |
+| 南京天生桥风景名胜区 | Kcx36 | CC BY-SA 4.0 | [wikimedia](https://commons.wikimedia.org/wiki/File:%E5%8D%97%E6%B6%A7%E5%8E%BF%E5%A4%A9%E7%94%9F%E6%A1%A5_02.jpg) |
+| 南京天生桥风景名胜区 | Kcx36 | CC BY-SA 4.0 | [wikimedia](https://commons.wikimedia.org/wiki/File:%E5%8D%97%E6%B6%A7%E5%8E%BF%E5%A4%A9%E7%94%9F%E6%A1%A5_03.jpg) |
+| 南京天生桥风景名胜区 | Kcx36 | CC BY-SA 4.0 | [wikimedia](https://commons.wikimedia.org/wiki/File:%E5%8D%97%E6%B6%A7%E5%8E%BF%E5%A4%A9%E7%94%9F%E6%A1%A5_07.jpg) |
 | 玄武湖 | Windmemories | CC BY-SA 4.0 | [wikimedia](https://commons.wikimedia.org/wiki/File:20260803_Xuanwu_Lake_and_Purple_Mountain.jpg) |
 | 玄武湖 | Farm | CC BY-SA 3.0 | [wikimedia](https://commons.wikimedia.org/wiki/File:XuanWuLake_all.JPG) |
 | 玄武湖 | Vanished User d421Lj4N3Cr45as0 | CC BY-SA 4.0 | [wikimedia](https://commons.wikimedia.org/) |
 | 玄武湖 | Vanished User d421Lj4N3Cr45as0 | CC BY-SA 4.0 | [wikimedia](https://commons.wikimedia.org/) |
+| 阳山碑材（明文化村） | User:Vmenkov | CC BY-SA 3.0 | [wikimedia](https://commons.wikimedia.org/wiki/File:Yangshan_Quarry_-_NE_pit_-_P1060865.JPG) |
+| 阳山碑材（明文化村） | User:Vmenkov | CC BY-SA 3.0 | [wikimedia](https://commons.wikimedia.org/wiki/File:Yangshan_Quarry_-_Monument_Base_-_P1060861.JPG) |
+| 阳山碑材（明文化村） | User:Vmenkov | CC BY-SA 3.0 | [wikimedia](https://commons.wikimedia.org/wiki/File:Yangshan_Quarry_-_Monument_Base_-_P1060908.JPG) |
+| 阳山碑材（明文化村） | User:Vmenkov | CC BY-SA 3.0 | [wikimedia](https://commons.wikimedia.org/wiki/File:Yangshan_Quarry_-_NE_pit_-_P1060868.JPG) |
+| 阳山碑材（明文化村） | User:Vmenkov | CC BY-SA 3.0 | [wikimedia](https://commons.wikimedia.org/wiki/File:Yangshan_Quarry_-_NE_pit_-_P1060923.JPG) |
+| 阳山碑材（明文化村） | User:Vmenkov | CC BY-SA 3.0 | [wikimedia](https://commons.wikimedia.org/wiki/File:Yangshan_Quarry_-_SW_pit_-_P1060822.JPG) |
+| 渡江胜利纪念馆 | 钉钉 | CC BY-SA 4.0 | [wikimedia](https://commons.wikimedia.org/wiki/File:%E5%90%88%E8%82%A5%E6%B8%A1%E6%B1%9F%E6%88%98%E5%BD%B9%E7%BA%AA%E5%BF%B5%E9%A6%86.jpg) |
+| 渡江胜利纪念馆 | 钉钉 | CC BY-SA 4.0 | [wikimedia](https://commons.wikimedia.org/wiki/File:%E5%90%88%E8%82%A5%E6%B8%A1%E6%B1%9F%E6%88%98%E5%BD%B9%E7%BA%AA%E5%BF%B5%E9%A6%860.jpg) |
+| 渡江胜利纪念馆 | 钉钉 | CC BY-SA 4.0 | [wikimedia](https://commons.wikimedia.org/wiki/File:%E5%90%88%E8%82%A5%E6%B8%A1%E6%B1%9F%E6%88%98%E5%BD%B9%E7%BA%AA%E5%BF%B5%E9%A6%861.jpg) |
+| 渡江胜利纪念馆 | 钉钉 | CC BY-SA 4.0 | [wikimedia](https://commons.wikimedia.org/wiki/File:%E5%90%88%E8%82%A5%E6%B8%A1%E6%B1%9F%E6%88%98%E5%BD%B9%E7%BA%AA%E5%BF%B5%E9%A6%863.jpg) |
+| 渡江胜利纪念馆 | 钉钉 | CC BY-SA 4.0 | [wikimedia](https://commons.wikimedia.org/wiki/File:%E5%90%88%E8%82%A5%E6%B8%A1%E6%B1%9F%E6%88%98%E5%BD%B9%E7%BA%AA%E5%BF%B5%E9%A6%866.jpg) |
+| 渡江胜利纪念馆 | 钉钉 | CC BY-SA 4.0 | [wikimedia](https://commons.wikimedia.org/wiki/File:%E5%90%88%E8%82%A5%E6%B8%A1%E6%B1%9F%E6%88%98%E5%BD%B9%E7%BA%AA%E5%BF%B5%E9%A6%867.jpg) |
 | 燕子矶 | Sinopitt | CC BY-SA 3.0 | [wikimedia](https://commons.wikimedia.org/wiki/File:Chang_Jiang_in_Yanziji,_Nanjing.jpg) |
 | 颐和路公馆区 | 猫猫的日记本 | CC BY-SA 3.0 | [wikimedia](https://commons.wikimedia.org/wiki/File:Former_Residence_of_Hu_Xiaoshi_01_2010-11.jpg) |
 | 颐和路公馆区 | 猫猫的日记本 | CC BY-SA 3.0 | [wikimedia](https://commons.wikimedia.org/wiki/File:Former_Residence_of_Hu_Xiaoshi_02_2010-11.jpg) |
@@ -170,6 +218,12 @@
 | 晨光1865创意产业园 | 东京村子 | CC BY-SA 3.0 | [wikimedia](https://commons.wikimedia.org/wiki/File:Qinhuai,_Nanjing,_Jiangsu,_China_-_panoramio_(10).jpg) |
 | 晨光1865创意产业园 | 东京村子 | CC BY-SA 3.0 | [wikimedia](https://commons.wikimedia.org/wiki/File:Qinhuai,_Nanjing,_Jiangsu,_China_-_panoramio_(11).jpg) |
 | 德基美术馆 | Grand Parc—Bordeaux, France from France | CC BY 2.0 | [wikimedia](https://commons.wikimedia.org/wiki/File:Dan_Flavin,_Untitled_(to_Don_Judd,_Colorist)_1%E2%80%935_(1987),_Tate_Modern,_London,_UK.jpg) |
+| 江苏省美术馆（长江路新馆） | 东京村子 | CC BY-SA 3.0 | [wikimedia](https://commons.wikimedia.org/wiki/File:%E5%8D%97%E4%BA%AC%E6%B1%9F%E8%8B%8F%E7%9C%81%E7%BE%8E%E6%9C%AF%E9%A6%86%E6%96%B0%E9%A6%86_-_panoramio.jpg) |
+| 江苏省美术馆（长江路新馆） | 东京村子 | CC BY-SA 3.0 | [wikimedia](https://commons.wikimedia.org/wiki/File:%E5%8D%97%E4%BA%AC%E9%95%BF%E6%B1%9F%E8%B7%AF%E6%B1%9F%E8%8B%8F%E7%9C%81%E7%BE%8E%E6%9C%AF%E9%A6%86_-_panoramio.jpg) |
+| 江苏省美术馆（长江路新馆） | 东京村子 | CC BY-SA 3.0 | [wikimedia](https://commons.wikimedia.org/wiki/File:%E5%8D%97%E4%BA%AC%E9%95%BF%E6%B1%9F%E8%B7%AF%E6%B1%9F%E8%8B%8F%E7%9C%81%E7%BE%8E%E6%9C%AF%E9%A6%86%E9%97%A8%E5%89%8D%E7%9F%B3%E7%8B%AE_-_panoramio.jpg) |
+| 江苏省美术馆（长江路新馆） | 东京村子 | CC BY-SA 3.0 | [wikimedia](https://commons.wikimedia.org/wiki/File:%E5%8D%97%E4%BA%AC%E5%B8%82%E6%B1%9F%E8%8B%8F%E7%9C%81%E7%BE%8E%E6%9C%AF%E9%A6%86_-_panoramio_(1).jpg) |
+| 江苏省美术馆（长江路新馆） | 陳寅恪 | CC BY-SA 4.0 | [wikimedia](https://commons.wikimedia.org/wiki/File:%E5%90%B4%E6%98%8C%E7%A1%95%E3%80%8A%E9%9B%86%E7%9F%B3%E9%BC%93%E6%96%87%E4%B8%83%E8%A8%80%E8%81%94%E3%80%8B%E7%BA%B8%E6%9C%AC%E7%AF%86%E4%B9%A6_114.7%C3%9725.3%C3%972_1917%E5%B9%B4_%E6%B1%9F%E8%8B%8F%E7%9C%81%E7%BE%8E%E6%9C%AF%E9%A6%86%E8%97%8F.jpg) |
+| 江苏省美术馆（长江路新馆） | 董辰兴 | CC BY-SA 4.0 | [wikimedia](https://commons.wikimedia.org/wiki/File:%E5%8D%97%E4%BA%AC%E6%98%8E%E6%95%85%E5%AE%AB%E7%BE%8E%E6%9C%AF%E9%A6%86.jpg) |
 | 老门东 | 西安兵马俑 | CC BY-SA 4.0 | [wikimedia](https://commons.wikimedia.org/wiki/File:%E5%8D%97%E4%BA%AC%E5%9F%8E%E5%A2%99%E4%BF%AF%E7%9E%B0%E8%80%81%E9%97%A8%E4%B8%9C01.jpg) |
 | 老门东 | 西安兵马俑 | CC BY-SA 4.0 | [wikimedia](https://commons.wikimedia.org/wiki/File:%E5%8D%97%E4%BA%AC%E5%9F%8E%E5%A2%99%E4%BF%AF%E7%9E%B0%E8%80%81%E9%97%A8%E4%B8%9C03.jpg) |
 | 老门东 | 西安兵马俑 | CC BY-SA 4.0 | [wikimedia](https://commons.wikimedia.org/wiki/File:%E5%8D%97%E4%BA%AC%E5%9F%8E%E5%A2%99%E4%BF%AF%E7%9E%B0%E8%80%81%E9%97%A8%E4%B8%9C04.jpg) |
