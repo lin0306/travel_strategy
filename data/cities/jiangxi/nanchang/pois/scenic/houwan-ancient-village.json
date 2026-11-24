@@ -1,0 +1,114 @@
+{
+  "id": "houwan-ancient-village",
+  "name": "后万古村",
+  "category": "scenic",
+  "subtype": "historic",
+  "summary": "省级历史文化名村，60余幢明清古建＋11条1800米古巷，出过15位进士",
+  "description": "后万古村在三江镇三水交汇处，开基于北宋神宗年间，是江西省历史文化名村、中国第二批传统村落。村里留 60 余幢明清古建、11 条总长 1800 余米的麻石古巷，必大之门、双节牌坊、乾隆古井、九爷宅（今村史馆）四处是省级文保，马头墙与天井民居连片成排。万氏祖训宁可打赤脚也要去读书，南宋至清代走出 15 位进士、17 位举人，因此有进士村之名。村内茶亭居是 1927 年南昌起义部队南撤时周恩来短暂驻扎处。没有过度商业化，适合慢逛。",
+  "highlights": [
+    "60 余幢明清古建、11 条 1800 米麻石古巷",
+    "必大之门、双节牌坊、乾隆古井、九爷宅四处省保",
+    "进士村文脉＋茶亭居的南昌起义红色线索"
+  ],
+  "location": {
+    "point": {
+      "lng": 116.011056,
+      "lat": 28.28839,
+      "coordSystem": "GCJ-02"
+    },
+    "address": "江西省南昌市南昌县三江镇前后万村",
+    "district": "南昌县",
+    "transportTip": "自驾从南昌市区约 40 公里、一小时；公共交通需先到南昌县三江镇再步行"
+  },
+  "practical": {
+    "openHours": "全天开放（村史馆与博览园另有时段）",
+    "openHoursRef": 0,
+    "ticket": "免费（村史馆、博览园个别场馆另计）",
+    "ticketRef": 0,
+    "duration": "建议 90-150 分钟",
+    "durationMinutes": [
+      90,
+      150
+    ],
+    "priceLevel": "free"
+  },
+  "audience": [
+    "couple",
+    "friends",
+    "family"
+  ],
+  "accessible": false,
+  "tips": [
+    "清早来可以顺路吃三江早酒（米酒＋牛杂汤＋白糖糕）",
+    "古巷石板路不平，穿平底鞋",
+    "几乎无商业配套，自带水和小食"
+  ],
+  "images": [],
+  "coverIndex": 0,
+  "tags": [
+    "古村落",
+    "省级历史文化名村",
+    "免费",
+    "南昌县"
+  ],
+  "popularity": 75,
+  "sources": [
+    {
+      "title": "南昌县人民政府·后万古村",
+      "url": "https://ncx.nc.gov.cn/ncxrmzf/xydt/202604/0bfba273b25948c3b2d7eed0b314da2c.shtml",
+      "kind": "gov",
+      "fetchedAt": "2026-11-24"
+    }
+  ],
+  "updatedAt": "2026-11-24",
+  "_geocoded": true,
+  "_imageQuery": {
+    "en": "Houwan Ancient Village",
+    "zh": "后万古村"
+  },
+  "review": {
+    "score": 4.19,
+    "verdict": "值得一去",
+    "facets": [
+      {
+        "label": "古建密度",
+        "score": 4.5,
+        "note": "60余幢明清古建、11条1800米麻石古巷连片"
+      },
+      {
+        "label": "商业化",
+        "score": 4.5,
+        "note": "几乎没有商铺，本地人照常住着"
+      },
+      {
+        "label": "交通",
+        "score": 2.5,
+        "note": "南昌市区自驾约40公里一小时，公交不便"
+      },
+      {
+        "label": "拍照",
+        "score": 4.5,
+        "note": "马头墙＋鲤鱼塘＋古巷，光影条件好"
+      }
+    ],
+    "body": "进士村这个名头不是虚的：南宋到清代出了 15 位进士、17 位举人，村里祖训写着宁可打赤脚也要去读书。必大之门、双节牌坊、乾隆古井、九爷宅四处省保都还在原位，11 条麻石古巷总长 1800 多米，走起来真能迷路。最大优点是没被商业化改造，巷子里还有人家在做饭。缺点也来自这一点——几乎没有餐饮和卫生间配套，得自带水；公共交通基本不通，只能自驾；另外村史馆和博览园不是全天开，专程来看展馆的可能吃闭门羹。",
+    "basis": "web",
+    "at": "2026-11-24",
+    "fits": [
+      "古村慢逛",
+      "拍照",
+      "早酒"
+    ],
+    "avoid": [
+      "无车出行",
+      "要商业配套"
+    ],
+    "sources": [
+      "https://ncx.nc.gov.cn/ncxrmzf/xydt/202604/0bfba273b25948c3b2d7eed0b314da2c.shtml",
+      "https://www.toutiao.com/article/7676313098734633472"
+    ]
+  },
+  "_geocodeTitle": "后万村古村落（按 discover 候选坐标覆盖，geocode 偏 5.02km）",
+  "_noImage": true,
+  "district": "360121"
+}
