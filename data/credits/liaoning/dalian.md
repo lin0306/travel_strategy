@@ -1,28 +1,38 @@
 # 大连 · 数据来源与图片版权
 
-> 生成于 2026-11-24 · 城市数据最后更新 2026-11-12
+> 生成于 2026-11-25 · 城市数据最后更新 2026-11-12
 
 ## 概览
 
 - 省份：辽宁
 - adcode：210200
-- POI 数量：57
+- POI 数量：69
 
 ## 文本内容来源
 
 | POI | 来源标题 | 类型 | 抓取日期 |
 |-----|---------|------|---------|
+| 白玉山景区 | [去哪儿·白玉山徒步与门票攻略](https://travelnews.qunar.com/ugc/dalian-baiyu-mountain-hike-or-cable) | travel-platform | 2026-11-25 |
 | 棒棰岛 | [百度百科·棒棰岛](https://baike.baidu.com/item/%E6%A3%92%E6%A3%B0%E5%B2%9B) | wiki | 2026-10-01 |
 | 冰峪沟 | [百度百科·冰峪沟](https://baike.baidu.com/item/%E5%86%B0%E5%B3%AA%E6%B2%9F) | wiki | 2026-10-01 |
 | 滨海路 | [百度百科·滨海路](https://baike.baidu.com/item/%E5%A4%A7%E8%BF%9E%E6%BB%A8%E6%B5%B7%E8%B7%AF) | wiki | 2026-10-01 |
+| 世纪留声·世界音乐文化博物馆 | [世纪留声·世界音乐文化博物馆（官网动态）](http://shijiliusheng.cn/xinwendongtai/895.html) | official | 2026-11-25 |
 | 大黑山 | [百度百科·大黑山](https://baike.baidu.com/item/%E5%A4%A7%E9%BB%91%E5%B1%B1) | wiki | 2026-10-01 |
+| 大连市规划展示中心 | [新浪·大连市规划展示中心实拍](https://3g.sina.com.cn/news/detail/5351130760743212.html) | media | 2026-11-25 |
+| 大连武术文化博物馆 | [大连武术文化博物馆官网](http://www.dlwswhbwg.com/) | official | 2026-11-25 |
+| 东鸡冠山景区 | [同程·东鸡冠山景区](https://m.ly.com/scenery_2/) | travel-platform | 2026-11-25 |
 | 大连森林动物园 | [百度百科·大连森林动物园](https://baike.baidu.com/item/%E5%A4%A7%E8%BF%9E%E6%A3%AE%E6%9E%97%E5%8A%A8%E7%89%A9%E5%9B%AD) | wiki | 2026-10-01 |
 | 付家庄公园 | [百度百科·付家庄公园](https://baike.baidu.com/item/%E4%BB%98%E5%AE%B6%E5%BA%84%E5%85%AC%E5%9B%AD) | wiki | 2026-10-01 |
+| 复州古城 | [大连日报·瓦房店复州古城一日游](https://nginx-dlrm.dlrm.cn/dlrm/site1/mweb/ja9od/content_7043872.html) | media | 2026-11-25 |
+| 关向应故居纪念馆 | [百度百科·关向应纪念馆](https://baike.baidu.com/item/%E5%85%B3%E5%90%91%E5%BA%94%E7%BA%AA%E5%BF%B5%E9%A6%86/8858011) | wiki | 2026-11-25 |
 | 海之韵公园 | [百度百科·海之韵公园](https://baike.baidu.com/item/%E6%B5%B7%E4%B9%8B%E9%9F%B5%E5%85%AC%E5%9B%AD) | wiki | 2026-10-01 |
 | 金石滩 | [百度百科·金石滩](https://baike.baidu.com/item/%E9%87%91%E7%9F%B3%E6%BB%A9) | wiki | 2026-10-01 |
+| 金州副都统衙门博物馆 | [百度百科·金州副都统衙门旧址](https://baike.baidu.com/item/%E9%87%91%E5%B7%9E%E5%89%AF%E9%83%BD%E7%BB%9F%E8%A1%99%E9%97%A8%E6%97%A7%E5%9D%80) | wiki | 2026-11-25 |
 | 劳动公园 | [百度百科·劳动公园](https://baike.baidu.com/item/%E5%8A%B3%E5%8A%A8%E5%85%AC%E5%9B%AD) | wiki | 2026-10-01 |
 | 老虎滩海洋公园 | [百度百科·老虎滩海洋公园](https://baike.baidu.com/item/%E8%80%81%E8%99%8E%E6%BB%A9%E6%B5%B7%E6%B4%8B%E5%85%AC%E5%9B%AD) | wiki | 2026-10-01 |
+| 老铁山黄渤海分界线 | [旅顺口区政务网·黄渤海交界线](http://www.dllsk.gov.cn/lskdetail.asp?classid=13&newsID=624) | gov | 2026-11-25 |
 | 莲花山观景台 | [百度百科·莲花山](https://baike.baidu.com/item/%E8%8E%B2%E8%8A%B1%E5%B1%B1) | wiki | 2026-10-01 |
+| 金石滩生命奥秘博物馆 | [携程·金石滩生命奥秘博物馆](https://m.ctrip.com/html5/you/gspoi/sight/dalian4/1407214.html) | travel-platform | 2026-11-25 |
 | 旅顺博物馆 | [百度百科·旅顺博物馆](https://baike.baidu.com/item/%E6%97%85%E9%A1%BA%E5%8D%9A%E7%89%A9%E9%A6%86) | wiki | 2026-10-01 |
 | 旅顺口 | [百度百科·旅顺口](https://baike.baidu.com/item/%E6%97%85%E9%A1%BA%E5%8F%A3) | wiki | 2026-10-01 |
 | 大连现代博物馆 | [百度百科·大连现代博物馆](https://baike.baidu.com/item/%E5%A4%A7%E8%BF%9E%E7%8E%B0%E4%BB%A3%E5%8D%9A%E7%89%A9%E9%A6%86) | wiki | 2026-10-01 |
@@ -33,9 +43,11 @@
 | 俄罗斯风情街 | [百度百科·俄罗斯风情街](https://baike.baidu.com/item/%E4%BF%84%E7%BD%97%E6%96%AF%E9%A3%8E%E6%83%85%E8%A1%97) | wiki | 2026-10-01 |
 | 贝壳博物馆 | [百度百科·大连贝壳博物馆](https://baike.baidu.com/item/%E5%A4%A7%E8%BF%9E%E8%B4%9D%E5%A3%B3%E5%8D%9A%E7%89%A9%E9%A6%86) | wiki | 2026-10-01 |
 | 圣亚海洋世界 | [百度百科·圣亚海洋世界](https://baike.baidu.com/item/%E5%9C%A3%E4%BA%9A%E6%B5%B7%E6%B4%8B%E4%B8%96%E7%95%8C) | wiki | 2026-10-01 |
+| 大连西郊国家森林公园 | [今日头条·大连西郊免费攻略](https://m.toutiao.com/article/7684144047027536386) | media | 2026-11-25 |
 | 星海公园 | [百度百科·星海公园](https://baike.baidu.com/item/%E6%98%9F%E6%B5%B7%E5%85%AC%E5%9B%AD) | wiki | 2026-10-01 |
 | 星海广场 | [百度百科·星海广场](https://baike.baidu.com/item/%E6%98%9F%E6%B5%B7%E5%B9%BF%E5%9C%BA) | wiki | 2026-10-01 |
 | 燕窝岭 | [百度百科·燕窝岭](https://baike.baidu.com/item/%E7%87%95%E7%AA%9D%E5%B2%AD) | wiki | 2026-10-01 |
+| 英歌石植物园 | [Trip.com·英歌石植物园](https://tw.trip.com/moments/poi-yinggeshi-botanical-garden-13250626/) | travel-platform | 2026-11-25 |
 | 渔人码头 | [百度百科·大连渔人码头](https://baike.baidu.com/item/%E6%B8%94%E4%BA%BA%E7%A0%81%E5%A4%B4) | wiki | 2026-10-01 |
 | 中山广场 | [百度百科·中山广场](https://baike.baidu.com/item/%E4%B8%AD%E5%B1%B1%E5%B9%BF%E5%9C%BA) | wiki | 2026-10-01 |
 | 海菜包子 | [百度百科·海菜](https://baike.baidu.com/item/%E6%B5%B7%E8%8F%9C) | wiki | 2026-10-01 |
@@ -108,6 +120,10 @@
 | 付家庄公园 | 董辰兴 | CC BY-SA 4.0 | [wikimedia](https://commons.wikimedia.org/wiki/File:%E5%A4%A7%E8%BF%9E%E4%BB%98%E5%AE%B6%E5%BA%84%E5%85%AC%E5%9B%AD%E6%B2%99%E6%BB%A9%E6%B5%B7%E6%B0%B4.jpg) |
 | 付家庄公园 | Signjing | CC BY-SA 3.0 | [wikimedia](https://commons.wikimedia.org/wiki/File:%E4%BB%98%E5%AE%B6%E5%BA%84%E5%85%AC%E5%9B%AD_1.JPG) |
 | 海之韵公园 | Ffggss | CC BY-SA 4.0 | [wikimedia](https://commons.wikimedia.org/wiki/File:%E6%B5%B7%E4%B9%8B%E9%9F%B5%E5%85%AC%E5%9B%AD_%E5%8D%81%E5%85%AB%E7%9B%98.jpg) |
+| 金石滩 | wanghongliu | CC BY-SA 3.0 | [wikimedia](https://commons.wikimedia.org/wiki/File:2002%E5%B9%B4%E5%A4%A7%E8%BF%9E%E9%87%91%E7%9F%B3%E6%BB%A9_jin_shi_tan_-_panoramio.jpg) |
+| 金石滩 | wanghongliu | CC BY-SA 3.0 | [wikimedia](https://commons.wikimedia.org/wiki/File:2002%E5%B9%B4%E9%87%91%E7%9F%B3%E6%BB%A9%E4%B8%AD%E5%BF%83%E5%A4%A7%E8%A1%97_zhong_xin_da_jie_-_panoramio.jpg) |
+| 金石滩 | wanghongliu | CC BY-SA 3.0 | [wikimedia](https://commons.wikimedia.org/wiki/File:2002%E5%B9%B4%E9%87%91%E7%9F%B3%E6%BB%A9%E6%B5%B7%E6%BB%A8%E6%B5%B4%E5%9C%BA_jin_shi_tan_hai_bin_yu_chang_-_panoramio.jpg) |
+| 金石滩 | 信之洋 | CC BY-SA 3.0 | [wikimedia](https://commons.wikimedia.org/wiki/File:Dalian_Jinshitan_Coastal_Geopark.jpg) |
 | 劳动公园 | CEphoto, Uwe Aranas | CC BY-SA 3.0 | [wikimedia](https://commons.wikimedia.org/wiki/File:Dalian_China_Labor-Park-01.jpg) |
 | 劳动公园 | CEphoto, Uwe Aranas | CC BY-SA 3.0 | [wikimedia](https://commons.wikimedia.org/wiki/File:Dalian_China_Labor-Park-02.jpg) |
 | 劳动公园 | CEphoto, Uwe Aranas | CC BY-SA 3.0 | [wikimedia](https://commons.wikimedia.org/wiki/File:Dalian_China_Labor-Park-02a.jpg) |
@@ -141,6 +157,10 @@
 | 人民广场 | 董辰兴 | CC BY-SA 4.0 | [wikimedia](https://commons.wikimedia.org/) |
 | 人民广场 | 董辰兴 | CC BY-SA 4.0 | [wikimedia](https://commons.wikimedia.org/) |
 | 人民广场 | 董辰兴 | CC BY-SA 4.0 | [wikimedia](https://commons.wikimedia.org/) |
+| 俄罗斯风情街 | 董辰兴 | CC BY-SA 4.0 | [wikimedia](https://commons.wikimedia.org/wiki/File:%E5%A4%A7%E8%BF%9E%E5%9B%A2%E7%BB%93%E8%A1%97%E5%85%89%E8%BE%89%E5%B7%B7%E8%A5%BF%E4%BF%84%E7%BD%97%E6%96%AF%E9%A3%8E%E6%83%85%E8%A1%97%E5%A4%A7%E8%BF%9E%E8%88%B9%E8%88%B6%E6%8A%80%E6%9C%AF%E5%AD%A6%E6%A0%A1.jpg) |
+| 俄罗斯风情街 | 董辰兴 | CC BY-SA 4.0 | [wikimedia](https://commons.wikimedia.org/wiki/File:%E5%A4%A7%E8%BF%9E%E5%9B%A2%E7%BB%93%E8%A1%97%E6%B5%B7%E6%B4%8B%E8%A1%97%E8%A5%BF%E4%BF%84%E7%BD%97%E6%96%AF%E9%A3%8E%E6%83%85%E8%A1%97.jpg) |
+| 俄罗斯风情街 | 宋迎利 | CC BY-SA 3.0 | [wikimedia](https://commons.wikimedia.org/wiki/File:%E5%A4%A7%E8%BF%9E%E5%B8%82%E4%BF%84%E7%BD%97%E6%96%AF%E9%A3%8E%E6%83%85%E8%A1%97_-_panoramio.jpg) |
+| 俄罗斯风情街 | 宋迎利 | CC BY-SA 3.0 | [wikimedia](https://commons.wikimedia.org/wiki/File:%E5%A4%A7%E8%BF%9E%E5%B8%82%E5%8C%BA%E4%BF%84%E7%BD%97%E6%96%AF%E9%A3%8E%E6%83%85%E8%A1%97_-_panoramio.jpg) |
 | 贝壳博物馆 | 董辰兴 | CC BY-SA 4.0 | [wikimedia](https://commons.wikimedia.org/wiki/File:%E5%A4%A7%E8%BF%9E%E6%98%9F%E6%B5%B7%E5%B9%BF%E5%9C%BA%E4%B8%9C%E5%8D%97%E6%8C%91%E6%9C%88%E6%A1%A5%E4%B8%8A%E8%A5%BF%E5%8C%97%E6%9C%9B%E9%A9%AC%E6%A0%8F%E6%B2%B3%E5%A4%A7%E8%BF%9E%E8%B4%9D%E5%A3%B3%E5%8D%9A%E7%89%A9%E9%A6%86.jpg) |
 | 贝壳博物馆 | 燃玉 | CC BY-SA 3.0 | [wikimedia](https://commons.wikimedia.org/wiki/File:%E8%B4%9D%E5%A3%B3%E5%8D%9A%E7%89%A9%E9%A6%86-1.jpg) |
 | 贝壳博物馆 | 燃玉 | CC BY-SA 3.0 | [wikimedia](https://commons.wikimedia.org/wiki/File:%E8%B4%9D%E5%A3%B3%E5%8D%9A%E7%89%A9%E9%A6%86-2.jpg) |

@@ -1,0 +1,114 @@
+{
+  "id": "dalian-planning-center",
+  "name": "大连市规划展示中心",
+  "category": "scenic",
+  "subtype": "museum",
+  "summary": "人民广场东侧的免费城市展馆，二层 1100㎡ 的 1:1000 全域沙盘是核心。",
+  "description": "在人民广场东侧中山路 180 号，建筑正面像电视、南面像手风琴、北面像书简。一层讲这座城从小渔村到港口城市的路径，停着一辆可登车的复刻老式有轨电车；二层是 1100 平方米、1:1000 比例的城市沙盘，星海、跨海大桥、老街区都能在脚下找到；三层讲生态与未来，有 VR 互动。免费刷身份证入馆，人少、地铁直达，适合做行程第一站先建立方位感。",
+  "highlights": [
+    "1:1000 全域沙盘，1100 平方米",
+    "一层可登车的复刻有轨电车",
+    "免费、地铁直达、人少"
+  ],
+  "location": {
+    "point": {
+      "lng": 121.619826,
+      "lat": 38.912118,
+      "coordSystem": "GCJ-02"
+    },
+    "address": "辽宁省大连市西岗区中山路180号",
+    "district": "西岗区",
+    "transportTip": "地铁 2 号线一二九街站 A 口步行约 300 米；15/16/19 路人民广场站步行约 300 米"
+  },
+  "practical": {
+    "openHours": "周二至周日 9:00-16:30（16:00 停止入场），周一闭馆",
+    "openHoursRef": 0,
+    "ticket": "免费，刷身份证入馆",
+    "ticketRef": 0,
+    "duration": "建议 90-120 分钟",
+    "durationMinutes": [
+      90,
+      120
+    ],
+    "priceLevel": "free"
+  },
+  "audience": [
+    "family",
+    "kids",
+    "couple",
+    "solo"
+  ],
+  "accessible": true,
+  "tips": [
+    "沙盘声光电演示有固定场次，进馆先问时间",
+    "三层 VR 互动适合带孩子，工作日几乎不用排队"
+  ],
+  "images": [],
+  "coverIndex": 0,
+  "tags": [
+    "展馆",
+    "沙盘",
+    "免费"
+  ],
+  "popularity": 85,
+  "sources": [
+    {
+      "title": "新浪·大连市规划展示中心实拍",
+      "url": "https://3g.sina.com.cn/news/detail/5351130760743212.html",
+      "kind": "media",
+      "fetchedAt": "2026-11-25"
+    }
+  ],
+  "updatedAt": "2026-11-25",
+  "_geocoded": true,
+  "_imageQuery": {
+    "en": "Dalian Planning Exhibition Center",
+    "zh": "大连市规划展示中心"
+  },
+  "review": {
+    "score": 4.5,
+    "verdict": "专程去",
+    "facets": [
+      {
+        "label": "展陈",
+        "score": 4.5,
+        "note": "1:1000 全域沙盘 1100 平方米，配声光电演示；一层复刻有轨电车可登车"
+      },
+      {
+        "label": "人流",
+        "score": 4.5,
+        "note": "免费但知名度不高，本地人带娃居多，工作日很空"
+      },
+      {
+        "label": "免费程度",
+        "score": 5.0,
+        "note": "免费，刷身份证入馆，地铁 2 号线直达"
+      },
+      {
+        "label": "时长",
+        "score": 4.0,
+        "note": "三层逛完约一个半小时，加沙盘演示场次更久"
+      }
+    ],
+    "body": "很多人以为规划馆是给专业人士看的，站到二层那块 1100 平方米、1:1000 的城市沙盘前就不这么想了——星海、跨海大桥、老街区全在脚下，先来这儿再逛城，方位感一次建立。三层的 VR 互动小孩喜欢，建筑本身三个立面三种造型也值得拍。缺点：沙盘声光电演示按场次开，错过就要干等；展厅以图文和模型为主，不爱看展的人会觉得静态。",
+    "basis": "web",
+    "at": "2026-11-25",
+    "fits": [
+      "行程第一站",
+      "亲子避暑",
+      "城市建筑爱好者"
+    ],
+    "avoid": [
+      "想要古迹实景",
+      "赶时间只停半小时"
+    ],
+    "sources": [
+      "https://3g.sina.com.cn/news/detail/5351130760743212.html",
+      "https://zsjp.jpntv.cn/a/202603/05/s69a8e124e4b01ca359993d14.html"
+    ]
+  },
+  "_geocodeTitle": "大连市规划展示中心",
+  "_geocodeSuspect": false,
+  "_noImage": true,
+  "district": "210203"
+}
