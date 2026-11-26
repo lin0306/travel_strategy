@@ -191,7 +191,7 @@ export function useProvinceView(): ProvinceView {
   const focusSources = useMemo<FocusSources>(
     () => ({
       childrenOf: (adcode) =>
-        (subRows[adcode] ?? []).map((r) => ({ lng: r.center.lng, lat: r.center.lat })),
+        (subRows[adcode] ?? []).map((r) => ({ lng: r.center.lng, lat: r.center.lat, poiCount: r.poiCount })),
       // 市：按 adcode 找；区：定到所属的市（adcode 前 4 位同段）后按区名筛（区名由 `pipeline/districts.py` 归）
       poisOf: async (adcode, name) => {
         const c = detail?.cities.find((x) => x.adcode === adcode) ?? parentCityOf(adcode, detail?.cities ?? [])

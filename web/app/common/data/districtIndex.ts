@@ -73,3 +73,26 @@ export function loadDistrictIndex(): Promise<DistrictIndexItem[] | null> {
   })()
   return cache
 }
+
+/**
+ * 某个省 adcode 下的**全部**区节点（自辖市的落点兜底用）。
+ *
+ * ## 为什么需要（2026-11-26 用户报「省级 57，放大全对不上」）
+ * 北京 / 香港 / 中国台湾在树上 `isCity`，它们的 children 被判成 `district` 级，
+ * 于是 `loadAllCityRows` **不**把它们放进市级清单（那是有意的：直辖市的区不能铺成市），
+ * 而 `subdistricts/*` 只有已收录城市的分片 ⇒ 首页"点这一个省要锚到哪"两路全空
+ * ⇒ `focusPointsFor` 掉到兜底、停在**省中心**：点「台湾 57」落在南投，一屏全是「—」，
+ * 而 57 条全在台北。
+ *
+ * ★ 判据用 adcode 前 2 位：编码是「省2 + 市2 + 区2」，前两位就是省，不必查树。
+ * ★ 返回的是**混两级**的（台湾 20 个县市 + 台北 12 个区）——
+ *   调用方（`anchorOf`）只在有内容的那些里取 medoid，所以不会偏到空地。
+ */
+export function districtsOfProvince(
+  items: DistrictIndexItem[] | null,
+  provinceAdcode: string,
+): DistrictIndexItem[] {
+  if (!items || provinceAdcode.length < 2) return []
+  const pre = provinceAdcode.slice(0, 2)
+  return items.filter((d) => d.adcode.slice(0, 2) === pre && d.adcode !== provinceAdcode)
+}

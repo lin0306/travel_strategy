@@ -58,6 +58,7 @@ pipeline/step11_district_outlines.py —— 抓**每个区「自身」的轮廓*
 
 from __future__ import annotations
 
+import math
 import re
 import sys
 from datetime import date
@@ -70,6 +71,9 @@ if __package__ in (None, ""):
 from pipeline.providers import amap                                     # noqa: E402
 from pipeline.core.env import MissingKeyError                      # noqa: E402
 from pipeline.core.fetch import build_url, get_json                # noqa: E402
+#: 一个腾讯区 ← 多个高德行政区的**并集**（澳门 3 块 ← 8 个堂区）。
+#: 算法与"为什么不引 shapely"见 `pipeline/geo/dissolve.py` 文件头。
+from pipeline.geo.dissolve import dissolve_rings                    # noqa: E402
 from pipeline.core.layout import (                                 # noqa: E402
     DISTRICT_OWN,
     DISTRICTS,
@@ -95,6 +99,26 @@ TREE_PATH = GENERATED / "district-tree.json"
 
 #: 抽稀容差（米）。★ 见文件头：30m ≈ 0.95px @z=12（区面最深那一档）
 SIMPLIFY_TOL_M = 30.0
+
+#: **一个腾讯区 ← 多个高德行政区**的并集。
+#:
+#: 只澳门需要：腾讯把澳门分成 3 块（澳门半岛 / 氹仔岛 / 路环岛，各给 5/3/3 个点 = 三个
+#: 大三角），高德没有"半岛/离岛"这一级、只有 8 个堂区。两边的 key 与名字**都**对不上
+#: ⇒ 按码查、按名字对齐全部落空，结果是"澳门一个精确面都没有"（用户 2026-11-27：
+#: 「澳门这个区划数据也得重新更新一下」）。
+#:
+#: 为什么不干脆换成 8 堂区：腾讯的 key 是**前端查表的契约**，也是 57 个澳门点位已经
+#: 归好的区（`subdistricts/820000.json` 的 poiCount）。换 key ⇒ 全城点位重归区 + 徽标
+#: 重算，而用户要的只是"别画三角"。并集两全。
+MERGE_MEMBERS: dict[str, dict[str, tuple[tuple[str, str], ...]]] = {
+    "820000": {
+        "820100": (("820001", "花地玛堂区"), ("820002", "花王堂区"),
+                   ("820003", "望德堂区"), ("820004", "大堂区"),
+                   ("820005", "风顺堂区")),
+        "820200": (("820006", "嘉模堂区"), ("820007", "路氹填海区")),
+        "820300": (("820008", "圣方济各堂区"),),
+    },
+}
 
 
 def bundle_file(parent: str) -> Path:
@@ -137,6 +161,16 @@ def targets() -> list[dict]:
         pname = name_of(p.get("fullname") or p.get("name") or ad)
         if p.get("isCity"):
             keys[ad] = pname
+            # ★★ 自辖省（台湾/香港/澳门）的下级虽然都是 `district` 级，但**台湾的那一批
+            #    其实是市/县**（台北市 `711000` 下面还有 12 个区，前端走进台北会按
+            #    `districts-own/711000.geo.json` 去取区面）。
+            #    只收省码 ⇒ 这个键永远不存在 ⇒ 台北 12 个区一直只有腾讯那份 5~7 点的锯齿
+            #    （用户 2026-11-27 截图：「台湾这个区划数据怎么方方正正的」）。
+            #    判据 = 腾讯那份里**确实有**这个下级的面（没有就是纯点位层，别白花配额）。
+            for c in p.get("children") or []:
+                cid = str(c.get("adcode") or "")
+                if cid and (DISTRICTS / f"{cid}.geo.json").exists():
+                    keys[cid] = name_of(c.get("fullname") or c.get("name") or cid)
             continue
         for c in p.get("children") or []:
             cid = str(c.get("adcode") or "")
@@ -206,29 +240,122 @@ def _same_name(a: str, b: str) -> bool:
     return ka == kb or ka.startswith(kb) or kb.startswith(ka)
 
 
-def amap_children(parent: str) -> list[tuple[str, str]]:
-    """问高德要某个行政区的**下一级名单**（`[(adcode, name)]`，不取边界）。
+def amap_node(adcode: str) -> tuple[str, list[tuple[str, str]]]:
+    """问高德要某个行政区的**名字 + 下一级名单**（`(name, [(adcode, name)])`，不取边界）。
 
     ★ 只为"按名字对齐"服务：腾讯的区码高德**不认**（实测中国香港：腾讯是
       `811100 / 811200 / …`，高德是 `810001 … 810018`，两边**名字一样、码完全不同**）
       ⇒ 按码查会 18 个区全部失败，然后前端静默退回腾讯那份（还是方块）。
+
+    ★ 顺带把**它自己的名字**带出来：光有下级名单不够 —— 台湾的包键 `711000` 在腾讯
+      是台北市、在高德是**花莲县**，`amap_node('711000')` 会给回"花莲的乡镇"，
+      拿它对台北的 12 个区当然一个都对不上。得先看名字对不对得上（见 `kids_of_bundle`）。
     """
     data = get_json(build_url(amap.BASE, {
         "key": amap.web_key(),
-        "keywords": parent,
+        "keywords": adcode,
         "subdistrict": 1,
-        # ★ base 就够（只要名单）—— 别用 all，那会把 18 个子级的边界一起拉下来白花流量
+        # ★ base 就够（只要名单）—— 别用 all，那会把子级的边界一起拉下来白花流量
         "extensions": "base",
         "output": "JSON",
     }))
     ds = (data.get("districts") or [{}])[0]
-    return [(str(k.get("adcode") or ""), str(k.get("name") or ""))
-            for k in (ds.get("districts") or []) if k.get("adcode")]
+    return (str(ds.get("name") or ""),
+            [(str(k.get("adcode") or ""), str(k.get("name") or ""))
+             for k in (ds.get("districts") or []) if k.get("adcode")])
 
 
-def match_child(name: str, kids: list[tuple[str, str]]) -> str | None:
-    """在这份名单里按**名字**找一个区，返回它的 adcode（找不到返回 `None`）。"""
-    return next((ad for ad, nm in kids if _same_name(name, nm)), None)
+def kids_of_bundle(parent: str, parent_name: str) -> list[tuple[str, str]]:
+    """这个**包**（腾讯的键）下辖的区名单。
+
+    ★ 关键判据是"这个名字真的挂在这个码上吗"。码不一致时（台湾）就顺**父级名单**
+      把包自己的高德码找出来 —— 实测台北：`amap_node('711000')` 返回花莲县的乡镇，
+      顺着 `710000` 的名单才找到"台北市 = 710100"，它下面才是那 12 个区。
+    """
+    try:
+        self_name, kids = amap_node(parent)
+    except Exception as exc:                                   # noqa: BLE001
+        print(f"      ⚠️ 取高德名单失败（{parent}）：{exc}")
+        return []
+    if kids and _same_name(parent_name, self_name):
+        return kids
+    up = parent[:2] + "0000"
+    if up == parent:
+        return kids
+    try:
+        _up_name, sibs = amap_node(up)
+    except Exception as exc:                                   # noqa: BLE001
+        print(f"      ⚠️ 取高德上级名单失败（{up}）：{exc}")
+        return kids
+    for ad, snm in sibs:
+        if _same_name(parent_name, snm):
+            try:
+                return amap_node(ad)[1]
+            except Exception:                                  # noqa: BLE001
+                return kids
+    return kids
+
+
+#: 一次运行内的"高德轮廓"内存缓存。只为**重名择优**与**并集合并**服务 ——
+#: 这两条路都要先看一眼候选的真实形状，抓到就留着，避免同一个 adcode 抓两遍。
+_RINGS_MEMO: dict[str, list[list[float]]] = {}
+
+
+def _rings_of(adcode: str, name: str = "") -> list[list[float]]:
+    """抓某个 adcode 的**原始**环（不抽稀）。失败返回空列表。"""
+    if adcode not in _RINGS_MEMO:
+        try:
+            _RINGS_MEMO[adcode] = amap.district_boundary(adcode, name=name)["rings"]
+        except MissingKeyError:
+            raise
+        except RuntimeError as exc:
+            msg = str(exc)
+            if '额度' in msg or '权限' in msg:
+                raise
+            print(f"      ⚠️ {name or adcode}({adcode}) 取轮廓失败：{exc}")
+            _RINGS_MEMO[adcode] = []
+    return _RINGS_MEMO[adcode]
+
+
+def _shape_score(ref_rings: list[list[float]], cand_rings: list[list[float]]) -> float:
+    """"这个候选像不像参考形状"的粗打分：bbox 重合系数 × √面积比。
+
+    ★ 为什么还要乘面积比：台湾的「新竹县/新竹市」「嘉义县/嘉义市」在高德名单里也重名，
+      而**县把市包在里面** ⇒ 市的 bbox 与县 bbox 的重合系数是 1.0（完全落在里面），
+      只比重合度会永远选中"大的那个"。乘上面积比才能把"大小对得上"的那个挑出来。
+    """
+    if not ref_rings or not cand_rings:
+        return 0.0
+    a, b = _bbox(ref_rings), _bbox(cand_rings)
+    ov, _iou = _overlap(a, b)
+    area_a = (a[2] - a[0]) * (a[3] - a[1])
+    area_b = (b[2] - b[0]) * (b[3] - b[1])
+    big = max(area_a, area_b)
+    ratio = min(area_a, area_b) / big if big > 0 else 0.0
+    return ov * math.sqrt(max(ratio, 1e-9))
+
+
+def match_child(name: str, kids: list[tuple[str, str]],
+                ref_rings: list[list[float]] | None = None) -> str | None:
+    """在这份名单里按**名字**找一个区，返回它的 adcode（找不到返回 `None`）。
+
+    ★ 重名时（台湾「新竹 / 嘉义」各有两个高德下级：市和县）用**几何**决胜负：
+      腾讯给的那个区的粗轮廓（`ref_rings`）拿来与候选的真实轮廓比 bbox 形状。
+      只按名字取第一个会静默把"嘉义县"的点写成"嘉义市"，前端看不出错、但位置不对。
+    """
+    cands = [ad for ad, nm in kids if _same_name(name, nm)]
+    if not cands:
+        return None
+    if len(cands) == 1 or not ref_rings:
+        return cands[0]
+    best, best_s = cands[0], -1.0
+    for ad in cands:
+        s = _shape_score(ref_rings, _rings_of(ad))
+        print(f"        · 重名候选 {ad} 得分 {s:.3f}")
+        if s > best_s:
+            best, best_s = ad, s
+    return best
+
 
 
 def fetch_district(adcode: str, name: str, *, ref_rings: list[list[float]], simplify: bool) -> dict | None:
@@ -284,6 +411,49 @@ def fetch_district(adcode: str, name: str, *, ref_rings: list[list[float]], simp
 
 # ── 一个包（= 一个市 / 直辖市）────────────────────────────────────
 
+def fetch_merged(key: str, members: tuple[tuple[str, str], ...], *,
+                 simplify: bool, budget: list[int]) -> dict:
+    """把**多个**高德行政区并成**一个**腾讯区的面（成员表见 `MERGE_MEMBERS`）。
+
+    ★ 顺序不能颠倒：**先并集、后抽稀**。抽稀是各个环独立做的，抽完共享边的顶点就不再
+      逐点相同 ⇒ 边消除会把本该消掉的内部边留下（轮廓碎成一片小环）。
+    """
+    rings: list[list[float]] = []
+    for ad, nm in members:
+        if budget[0] <= 0:
+            return {"status": "failed", "why": "预算用尽"}
+        got = _rings_of(ad, nm)
+        budget[0] -= 1
+        if not got:
+            print(f"      ⚠️ {nm}({ad}) 没拿到轮廓 —— 合并区 {key} 不写（前端退回腾讯那份）")
+            return {"status": "failed", "why": "成员缺轮廓"}
+        rings.extend(got)
+
+    merged, st = dissolve_rings(rings)
+    if st["odd_verts"] or not merged:
+        # 共享边没对齐（不同源 / 曾经抽稀过）⇒ 并集不可信。**原样拼接**：画出来是几块
+        # 相邻的真实多边形，比腾讯那个大三角仍然准确得多，只是内部会多几条界。
+        print(f"      ⚠️ {key} 并集未闭合（悬空顶点 {st['odd_verts']}）—— 退回逐成员拼接")
+        merged = [[(float(r[i]), float(r[i + 1])) for i in range(0, len(r) - 1, 2)]
+                  for r in rings if len(r) >= 6]
+
+    lngs = [p[0] for r in merged for p in r]
+    lats = [p[1] for r in merged for p in r]
+    if (min(lngs) < LNG_RANGE[0] or max(lngs) > LNG_RANGE[1]
+            or min(lats) < LAT_RANGE[0] or max(lats) > LAT_RANGE[1]):
+        print(f"      ✗ {key} 并集坐标越界（经 {min(lngs):.2f}~{max(lngs):.2f}、"
+              f"纬 {min(lats):.2f}~{max(lats):.2f}）—— 不写盘")
+        return {"status": "failed", "why": "坐标越界"}
+
+    out: list[list[float]] = []
+    for ring in merged:
+        flat = [c for p in ring for c in p]
+        out.append(trim_ring(flat, SIMPLIFY_TOL_M, COORD_DECIMALS) if simplify
+                   else trim_ring(flat, 0, COORD_DECIMALS))
+    pts = sum(len(r) for r in out) // 2
+    return {"status": "ok", "rings": out, "points": pts, "shared": st["shared"]}
+
+
 def run_bundle(t: dict, *, force: bool, simplify: bool, budget: list[int]) -> dict:
     """处理一个包，返回统计。`budget` 是**可变**的剩余额度（[n] 形式，跨包共享）。"""
     parent, pname = t["parent"], t["parentName"]
@@ -301,6 +471,22 @@ def run_bundle(t: dict, *, force: bool, simplify: bool, budget: list[int]) -> di
     # 高德这一级的名单（只在"按码查不到"时才去取 —— 见下面的按名字对齐）
     kids: list[tuple[str, str]] | None = None
 
+    # ★ 先做「一对多」的并集（澳门 3 块 ← 8 个堂区）：这些 key 在 `nodes` 里也有，
+    #   写进 `polys` 之后下面那一轮就会自动跳过，不会再去按码/按名字抓一遍。
+    for key, members in (MERGE_MEMBERS.get(parent) or {}).items():
+        if polys.get(key):
+            stats["skipped"] += 1
+            continue
+        if budget[0] <= 0:
+            break
+        mr = fetch_merged(key, members, simplify=simplify, budget=budget)
+        if mr["status"] == "ok":
+            polys[key] = mr["rings"]
+            stats["written"] += 1
+            print(f"      · {key} ← {len(members)} 个高德区并集：{mr['points']} 点")
+        else:
+            stats["failed"] += 1
+
     for ad, nm in t["nodes"]:
         if polys.get(ad):
             stats["skipped"] += 1
@@ -314,13 +500,10 @@ def run_bundle(t: dict, *, force: bool, simplify: bool, budget: list[int]) -> di
             #   腾讯 811100… / 高德 810001…，名字一样、码完全不同）。
             #   拿父级的名单按名字找一次，找到就用**高德那个码**去取轮廓，
             #   但**存回腾讯那个键**（前端按 adcode 查表，契约不能变）。
+            #   ★ 重名（台湾新竹/嘉义的市与县）由 `match_child` 用几何挑，见那里的注释。
             if kids is None:
-                try:
-                    kids = amap_children(parent)
-                except Exception as exc:                       # noqa: BLE001
-                    print(f"      ⚠️ {pname}({parent}) 取高德下级名单失败：{exc}")
-                    kids = []
-            alt = match_child(nm, kids)
+                kids = kids_of_bundle(parent, pname)
+            alt = match_child(nm, kids, ref.get(ad) or [])
             if alt and alt != ad:
                 r2 = fetch_district(alt, nm, ref_rings=ref.get(ad) or [], simplify=simplify)
                 budget[0] -= 1
@@ -333,6 +516,11 @@ def run_bundle(t: dict, *, force: bool, simplify: bool, budget: list[int]) -> di
         else:
             stats["failed"] += 1
 
+    # ★ 只留「腾讯那份的成员」+「合并键」。历史上有过别的键混进来（`districts-own/820000
+    #   .geo.json` 里曾经有一个 key 写成 `820000` 的 91 点环 —— 那其实是**花地玛堂区**，
+    #   前端永远查不到它，属于脏数据）。写盘时按契约收口，脏 key 顺手清掉。
+    allowed = {k for k, _ in t["nodes"]} | set(MERGE_MEMBERS.get(parent) or {})
+    polys = {k: v for k, v in polys.items() if k in allowed}
     if not polys:
         return stats
     pts = sum(len(r) for rings in polys.values() for r in rings) // 2

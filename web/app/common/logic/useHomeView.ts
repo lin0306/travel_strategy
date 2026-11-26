@@ -68,6 +68,7 @@ import { useSessionPick } from '~/common/logic/useSessionState'
 import { useAddToPlan } from '~/common/logic/useAddToPlan'
 import { scopeOf, useRegionNav, type RegionNav } from '~/common/logic/regionNav'
 import { useDistrictIndex } from '~/common/logic/useDistrictIndex'
+import { districtsOfProvince } from '~/common/data/districtIndex'
 import { usePlanUi } from '~/common/logic/itinerary/planUi'
 import { registerPageRegionOps, registerPageSpotOps, useMapShell, type MapShellContext } from '~/common/logic/mapShell'
 import { loadCity } from '~/common/data/cityRegistry'
@@ -106,25 +107,18 @@ export function useHomeView(): HomeView {
   const shell = useMapShell()
   const addPoi = useAddToPlan()
   const isMobile = useIsMobile()
-  // ★ 点徽标落到"一个景点都没有的区"时用它说一句话（`FocusTarget.empty`）。
-  //   用 `hint` 不用 `showToast`：这条是"这一下为什么没成"，**到点自己消失**
+  // ★ 点徽标落到"0 景点的区"时用它说一句话（`FocusTarget.empty`）；用 `hint` 不用
+  //   `showToast`：这是"这一下为什么没成"，**到点自己消失**
   const showHint = usePlanUi((s) => s.hint)
 
   const [rows, setRows] = useState<ProvinceRow[] | null>(null)
   const [cityRows, setCityRows] = useState<CityRowWithParent[]>([])
   /** 点位级**懒加载**下来的城市。点位与两张索引全部由它派生（见下面的 useMemo） */
   const [poiCities, setPoiCities] = useState<City[]>([])
-  /**
-   * 区级**懒加载**下来的分片 —— key 是**市的 adcode**（分片文件名就是它）。
-   * 首页只有放大到 9.5 以上才来读，见下面那条懒加载 effect。
-   */
+  /** 区级**懒加载**分片 —— key 是**市的 adcode**（文件名就是它）。首页放大到 9.5 以上才读 */
   const [subRows, setSubRows] = useState<Record<string, SubdistrictRow[]>>({})
-  /**
-   * **全国**区节点（构建期索引，2894 个区）—— 铺区徽标用。
-   * 与 `subRows` 的分工见 `useDistrictIndex` 的文件头（那个只有已收录城市，给取景用）。
-   */
+  /** **全国**区节点（构建期索引，2900 个区）—— 铺区徽标 + 自辖市的落点兜底 */
   const districtIndex = useDistrictIndex()
-  /** 当前选中的景点：地图高亮与右侧预览卡都由它驱动 */
   /** 选中的那一枚 —— 走**会话状态**（刷新之后还在，见 `useSessionState`） */
   const [selectedId, setSelectedId] = useSessionPick('home')
 
@@ -179,13 +173,16 @@ export function useHomeView(): HomeView {
       //   区分片只有 1KB，优先用它 —— `poisOf` 要把整座城市的点位全读进来才框得出同样一片。
       childrenOf: (adcode) => {
         const sub = subRows[adcode]
-        if (sub?.length) return sub.map((r) => ({ lng: r.center.lng, lat: r.center.lat }))
-        return cityRows
-          // ★ 排除 `adcode` 自己：直辖市**自身**就是一座市，它也在 `cityRows` 里
-          //   且 `provinceAdcode` 等于自己的 adcode —— 不排除的话"点北京市徽标"
-          //   会拿**它自己**这一个点去 fit，镜头直接掉到街区级（零面积范围的兜底）。
+        if (sub?.length) return sub.map((r) => ({ lng: r.center.lng, lat: r.center.lat, poiCount: r.poiCount }))
+        const kids = cityRows
+          // ★ 排除 adcode 自己：直辖市**自身**也是 `cityRows` 里的一行（`provinceAdcode`
+          //   等于自己的 adcode），不排除会拿它一个点去锚 ⇒ 镜头掉到街区级。
           .filter((c) => c.provinceAdcode === adcode && c.adcode !== adcode && c.center !== null)
-          .map((c) => ({ lng: c.center!.lng, lat: c.center!.lat }))
+          .map((c) => ({ lng: c.center!.lng, lat: c.center!.lat, poiCount: c.poiCount }))
+        if (kids.length > 0) return kids
+        // ★ 自辖市（北京/香港/台湾）没有下级可锚（children 是区，不进 cityRows）
+        //   ⇒ 用区索引按省码兜住，否则落点掉到兜底、停在省中心：点「台湾 57」停在南投。
+        return districtsOfProvince(districtIndex, adcode).map((d) => ({ lng: d.lng, lat: d.lat, poiCount: d.poiCount }))
       },
       // 市：按 adcode 找；区：先用「区 adcode 前 4 位」定到所属的市，再按区名筛；已加载的直接用
       poisOf: async (adcode, name) => {
@@ -206,7 +203,8 @@ export function useHomeView(): HomeView {
       },
     }),
     // ★ 依赖 `subRows`：区分片到货后，"点市徽标框哪一片"要跟着变
-    [cityRows, subRows],
+    // ★ 依赖 `districtIndex`：自辖市的下级只能从区索引兜（见上面那段注释）
+    [cityRows, subRows, districtIndex],
   )
 
   /** 点省 / 市徽标 = 放大 + 左侧开卡（先挂面板、下一帧再对焦，见 `regionNav` 文件头） */

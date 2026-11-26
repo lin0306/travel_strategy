@@ -274,7 +274,29 @@ def build_district_index() -> dict:
     未收录城市的区没有 `poiCount` 字段（那是 `sync_subdistrict_counts` 只对已收录城市回填的）。
     这里如实写 `null` ⇒ 前端 `nodeStatusLabel` 输出 `「XX区 —」`（待收录）。
     ★ 红线：「未收录 = 待收录灰虚线，**绝不显示 0**」—— 写成 0 就是谎报"这个区有 0 个景点"。
+
+    ## ★★ 中国台湾：分片里没有，但树上有（2026-11-26 用户报「省级 57，放大全对不上」）
+    收录的单位是「台北」（`711000`），而 `sync_subdistrict_counts` 按**已收录城市**回填，
+    跑的是 `711000.json`；`710000.json`（台湾省，20 个县市）**永远轮不到它**
+    ⇒ 20 个县市的 `poiCount` 全是 `None`，台北明明有 57 条（那 12 个区的 3+3+7+…=57）。
+    于是全国页写着「台湾 57」、放大到区级一屏全是「—」—— 用户看到的就是"对不上"。
+
+    ⇒ 分片缺 `poiCount` 时回退 `district-tree.json` 的**同 adcode 节点**。
+      树那边是 `sync_district_tree()` 按 adcode 配的（**收录信息的唯一真源**），
+      两个文件从此共用一份口径，不会再互相漂。只取 `> 0` 的：
+      `0` 在树里表示"未收录"，写进索引就变成"这个区有 0 个景点"，踩红线。
     """
+    #: 树上「已收录且真的有内容」的节点 —— 只给分片缺失时兜底用
+    tree_counts: dict[str, int] = {}
+    tree = read_json(GENERATED / "district-tree.json") or {}
+    for prov in tree.get("provinces", []):
+        for n in [prov, *(prov.get("children") or [])]:
+            if not n.get("cityId"):
+                continue
+            cnt = n.get("poiCount")
+            if isinstance(cnt, int) and cnt > 0:
+                tree_counts[str(n.get("adcode"))] = cnt
+
     subdir = GENERATED / "subdistricts"
     items: list[list] = []
     for f in sorted(subdir.glob("*.json")):
@@ -288,6 +310,8 @@ def build_district_index() -> dict:
                 continue
             ctr = c.get("center") or {}
             n = c.get("poiCount")
+            if not isinstance(n, int):
+                n = tree_counts.get(ad)
             items.append([
                 ad,
                 c.get("name") or "",

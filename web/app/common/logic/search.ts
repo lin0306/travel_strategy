@@ -145,7 +145,7 @@ export function indexFocusSources(index: SearchIndex): FocusSources {
     childrenOf: (adcode) =>
       index.regions
         .filter((r) => r.provinceAdcode === adcode && r.lng !== null && r.lat !== null)
-        .map((r) => ({ lng: r.lng as number, lat: r.lat as number })),
+        .map((r) => ({ lng: r.lng as number, lat: r.lat as number, poiCount: r.poiCount })),
     // 市 → 它自己的点位（只有已收录的市有）
     poisOf: async (adcode) => {
       const cityId = index.regions.find((r) => r.adcode === adcode)?.cityId

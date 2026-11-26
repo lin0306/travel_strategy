@@ -155,6 +155,26 @@ export async function loadAllCityRows(): Promise<CityRowWithParent[]> {
         provinceAdcode: p.adcode,
         provinceName: p.name,
       })
+      /**
+       * ★★ 自辖省的 children 里**被收录的那一个**也要进清单（2026-11-26）。
+       *   中国台湾收的是 `711000` 台北，省节点自己 `cityId` 是 `null` ⇒
+       *   只 push 省自己的话，市级那一档铺不出「台北 57」，点它开的城市卡
+       *   还会写"还没收录"（`pick` 靠这张表查 `cityId`）。
+       *   ⇒ 只挑 `cityId !== null` 的：北京的 16 个区全是 `null`，一枚都不会进
+       *     （那条"区被当成市"的老坑因此不受影响）。
+       */
+      for (const c of p.children ?? []) {
+        if (!c.cityId) continue
+        out.push({
+          adcode: c.adcode,
+          name: c.name,
+          cityId: c.cityId,
+          center: c.center,
+          poiCount: c.poiCount,
+          provinceAdcode: p.adcode,
+          provinceName: p.name,
+        })
+      }
       continue
     }
     for (const c of p.children ?? []) {
@@ -199,6 +219,28 @@ export interface ProvinceDetail {
   boundsAvailable: boolean
 }
 
+/**
+ * 这个 adcode 代表的单位**自身就是一座市** —— 直辖市 / 特别行政区 / 中国台湾。
+ *
+ * ## 为什么需要它（2026-11-26 用户：「北京、天津、香港、台湾这种是直辖市，
+ * 点的时候应该是放大到市级，而不是放大到省级」）
+ * 它们在区划树里 `level === 'province'`（children 直接是**区**），于是 adcode
+ * 段式判据（`XX0100` 才算市）把它们判成"省" ⇒ 点一下只落到 `PROVINCE_DRILL_ZOOM`（7）
+ * ⇒ 屏幕上是整个华北（实测 z7 视野横跨 ~1300km），而不是用户点的那座城。
+ * 但用户点「北京」要看的就是**北京这座城**，这一下跨的量级是**市**那一档。
+ *
+ * ★ 判据读树上的 `isCity` —— 与 `loadAllCityRows` / `loadProvinceDetail` **同一个字段**：
+ *   它是 `build.py` 按 adcode 段写入的，**与收录状态无关**（未收录的天津照样是市）。
+ *   别用 `cityId` 反推（那样天津会被判成普通省），也别在这里另写一份 adcode 白名单。
+ * ★ 只对 `XX0000` 应答：普通市（`510100`）由 `districtFocus.isCityAdcode` 认，不必读树。
+ * ★ 树没生成时返回 `false` ⇒ 退回"按省处理"（与旧行为一致，此时也没有下级数据可看）。
+ */
+export async function isSelfCity(adcode: string): Promise<boolean> {
+  if (!adcode.endsWith('0000')) return false
+  const tree = await loadDistrictTree()
+  return tree?.provinces.find((p) => p.adcode === adcode)?.isCity ?? false
+}
+
 export async function loadProvinceDetail(adcode: string): Promise<ProvinceDetail> {
   const tree = await loadDistrictTree()
   const meta = PROVINCES.find((p) => p.adcode === adcode) ?? null
@@ -229,8 +271,15 @@ export async function loadProvinceDetail(adcode: string): Promise<ProvinceDetail
 
   // ★ 直辖市：本页的下级是**它自己**（children 是区，属下一级）。
   //   这不是"省页显示城市页内容"，是这类单位本来就没有中间的市层。
+  //
+  // ★★ 中国台湾（2026-11-26 用户报「省级 57，放大对不上」的另一半）：
+  //   收录的单位是 `711000` **台北**，而省节点 `710000` 自己的 `cityId` 是 `null`
+  //   ⇒ 面板写「台湾还没收录，我们还没开始采集这座城市的点位」，
+  //   而同一屏地图上铺着「台北 57」「中正区 7」—— 一句话与一张图互相打脸。
+  //   判据落**有没有一个已收录的下级**，有就用它当本页的城（台湾 → 台北）。
   const isCity = node?.isCity ?? false
   if (node && isCity) {
+    const own = node.cityId !== null ? node : (node.children ?? []).find((c) => c.cityId !== null)
     return {
       province: {
         adcode: node.adcode,
@@ -243,11 +292,11 @@ export async function loadProvinceDetail(adcode: string): Promise<ProvinceDetail
       },
       cities: [
         {
-          adcode: node.adcode,
-          name: node.name,
-          cityId: node.cityId,
-          center: node.center,
-          poiCount: node.cityId !== null ? node.poiCount : null,
+          adcode: own?.adcode ?? node.adcode,
+          name: own?.name ?? node.name,
+          cityId: own?.cityId ?? null,
+          center: own?.center ?? node.center,
+          poiCount: own?.cityId != null ? own.poiCount : null,
         },
       ],
       childCount: 1,

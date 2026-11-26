@@ -49,7 +49,7 @@ import {
   type SearchPick,
   type ViewportEnv,
 } from '~/common/logic/mapShell'
-import { useIsMobile } from '~/common/logic/useViewport'
+import { useDeviceReady, useIsMobile } from '~/common/logic/useViewport'
 import { mapLimitsFor, readViewport, useTMap, type ViewportChange } from '~/common/map/tencent'
 import { patchView, restoredViewFor } from '~/common/data/uiState'
 import { hydrateNav, navTo, useNavKey } from '~/common/logic/nav/navStore'
@@ -204,6 +204,12 @@ export default function MapShellRoute() {
   const restoredView = useMemo(() => restoredViewFor(navK), [navK])
 
   const isMobile = useIsMobile() // 边界按端取（`mapLimits.ts`）：同 zoom 桌面 85°、手机 45°
+  /**
+   * ★★ 端别**判定了没有**（为什么需要第三态见 `useDeviceReady` 文件头）：预渲染 HTML 里
+   * 端别只能是"移动端"，所以**未定时连端相关 DOM 都不渲染** —— 首帧只有地图层，
+   * 水合瞬间（paint 前）一次性换成真实端的界面，否则桌面用户先看到一整套移动端布局再"跳"。
+   */
+  const deviceReady = useDeviceReady()
   const limits = useMemo(() => mapLimitsFor(isMobile), [isMobile])
 
   const tmap = useTMap({
@@ -220,15 +226,10 @@ export default function MapShellRoute() {
 
   /**
    * DEV 探针出口：把地图实例挂到 `window.__tmap`（与 `window.__mapLog` 同一档次的观测口）。
-   *
-   * ## 为什么需要它
-   * 圆点画在 canvas 上，DOM 里查不到 —— 验收脚本要"点中第 3 个圆点""点一片空地"
-   * 就只能靠它把经纬度投影成屏幕坐标（`getZoom()` / `getCenter()` /
-   * `getContainer().clientWidth`）。没有这个出口，交互类验收只能靠盲点坐标碰运气，
-   * 而"碰巧点到了别的圆点"会伪装成代码 bug。
-   *
-   * ★ 只在 DEV 存在：`import.meta.env.DEV` 会被构建期静态替换为 `false`，
-   *   整段连同 `__tmap` 一起从产物里消失（不是运行时判断）。
+   * 圆点画在 canvas 上，DOM 里查不到 —— 验收脚本要"点中第 3 个圆点""点一片空地"就只能靠它
+   * 把经纬度投影成屏幕坐标。没有这个出口，交互类验收只能靠盲点坐标碰运气，而"碰巧点到了
+   * 别的圆点"会伪装成代码 bug。★ 只在 DEV 存在：`import.meta.env.DEV` 构建期被替换成
+   * `false`，整段连同 `__tmap` 一起从产物里消失（不是运行时判断）。
    */
   useEffect(() => {
     if (!import.meta.env.DEV) return
@@ -361,47 +362,42 @@ export default function MapShellRoute() {
         />
       ) : null}
 
-      {/* ③ 页面浮层 */}
-      <MapShellCtx.Provider value={ctx}>
-        <NavView />
-        {/* ③′ 右侧「路线规划」浮层 —— ★ 长在**外壳**而不是页面里。
-               入口按钮在每个页面的顶栏各有一份，而面板全站只能有一块
-               （否则四个页面各挂一次 = 四份实例抢同一份全局状态）。
-               它在 Provider **内部**：地图侧要 `shell.fit` / 图层能力。
-               完整行程页上它会自己让位（判据在 `RoutePlanPanel` 里）。 */}
-        {isDesktopViewport ? <DesktopRoutePlanPanel /> : <MobileRoutePlanPanel />}
-        {/* ③″「加到哪个规划」选择器 —— 同样长在外壳：它的触发点在四个页面里，
-               锚点位置每次都不同（见 `AddToPlanPicker` 文件头）。
-               它自带 `pointer-events` 处理，关着的时候不占任何交互 */}
-        <AddToPlanPicker />
-        {/* ③″′ 重复添加确认。★ 与弹窗**互斥**（弹窗先关、它再接管）——
-            两张卡同时开着，用户不知道该点哪一张 */}
-        <DuplicateConfirm />
-        {/* ③‴ 瞬时提示的**堆叠出口**（2026-10-16）。★ 必须在面板**外面**：
-               · toast —— 添加行程不会打开面板，提示得照样出现；
-               · 取点提示 —— 它说的是"点地图上任意位置"，定位基准是**屏幕**；
-                 挂在面板里会被 360px 的宽度挤成三行（真踩过）。
-               ★ 为什么收进一个 `ToastStack`：两条可能同时出现，而统一位置后
-                 同一个 `top` 会让它们**重叠**。堆叠出口统一排，且"不存在就不占位"。 */}
-        <ToastStack />
-        {/* ③⁗「挑景点」清单 —— 规划面板详情态的「添加景点」用它**取代**了跳转城市页
-               （2026-09-27 用户定：「改成不跳链接，左侧打开对应城市的景点列表」）。
-               ★ 它必须长在外壳上：触发点在规划面板里，而面板挂在**这里**。
-                 页面自己那三个（首页 / 省级页 / 点位页）都没有左侧清单，
-                 清单只长在城市页 —— 所以判据走页面注册（`PageSpotOps.spotListCity`），
-                 本页有清单时不浮它（否则同一屏两份清单）。 */}
-        <SpotPicker />
-        {/* ⑥ 移动端搜索页。★ 必须在 Provider **内**：它走 `useSearch().pick`，
-               那条链路要 `useMapShell()` 去飞镜头、并把命中交给页面（`searchPick`）。
-               放在 Provider 外就调不到 shell 了。 */}
-        <MobileSearchPage />
-        {/* ⑦ 移动端右下角的工具条（路线规划 / 图层 / 关于 / GitHub）。
-               ★ 长在外壳上（不是在某个页面的顶栏里）：它要 `useMapShell()` 的底图能力，
-                 而且四个页面都该有同一套、同一个位置 —— 每个页面各挂一次就是四份实例，
-                 其中三份会因为 `useState`（图层开关）各自为政。
-               ★ 桌面端不渲染：那四样在顶栏各就各位，多一条工具条是重复入口。 */}
-        {isDesktopViewport ? null : <MobileMapTools />}
-      </MapShellCtx.Provider>
+      {deviceReady ? (
+        <MapShellCtx.Provider value={ctx}>
+          <NavView />
+          {/* ③′ 右侧「路线规划」浮层 —— ★ 长在**外壳**而不是页面里。
+                 入口按钮在每个页面的顶栏各有一份，而面板全站只能有一块
+                 （否则四个页面各挂一次 = 四份实例抢同一份全局状态）。
+                 它在 Provider **内部**：地图侧要 `shell.fit` / 图层能力。
+                 完整行程页上它会自己让位（判据在 `RoutePlanPanel` 里）。 */}
+          {isDesktopViewport ? <DesktopRoutePlanPanel /> : <MobileRoutePlanPanel />}
+          {/* ③″「加到哪个规划」选择器 —— 同样长在外壳：它的触发点在四个页面里，
+                 锚点位置每次都不同（见 `AddToPlanPicker` 文件头）。
+                 它自带 `pointer-events` 处理，关着的时候不占任何交互 */}
+          <AddToPlanPicker />
+          {/* ③″′ 重复添加确认。★ 与弹窗**互斥**（弹窗先关、它再接管）——
+              两张卡同时开着，用户不知道该点哪一张 */}
+          <DuplicateConfirm />
+          {/* ③‴ 瞬时提示的**堆叠出口**。★ 必须在面板**外面**：添加行程不开面板；取点提示
+                 以**屏幕**为基准（挂进 360px 面板会挤成三行，真踩过）。两条可能同时出现，
+                 统一出口负责错开（同一个 `top` 会重叠），"不存在就不占位"。 */}
+          <ToastStack />
+          {/* ③⁗「挑景点」清单 —— 规划面板的「添加景点」用它**取代**跳转城市页（2026-09-27 定）。
+                 ★ 必须长在外壳上：触发点在规划面板里，而面板挂在**这里**。
+                   页面自己那三个（首页 / 省级页 / 点位页）都没有左侧清单，
+                   清单只长在城市页 —— 所以判据走页面注册（`PageSpotOps.spotListCity`），
+                   本页有清单时不浮它（否则同一屏两份清单）。 */}
+          <SpotPicker />
+          {/* ⑥ 移动端搜索页。★ 必须在 Provider **内**：它走 `useSearch().pick`，
+                 那条链路要 `useMapShell()` 去飞镜头、并把命中交给页面（`searchPick`）。
+                 放在 Provider 外就调不到 shell 了。 */}
+          <MobileSearchPage />
+          {/* ⑦ 移动端右下角工具条（路线规划 / 图层 / 关于 / GitHub）。★ 长在外壳：要
+                 `useMapShell()` 的底图能力，且四页共用同一套、同一位置（每页各挂一次 =
+                 四份实例，图层开关各自为政）。★ 桌面不渲染：那四样在顶栏各就各位。 */}
+          {isDesktopViewport ? null : <MobileMapTools />}
+        </MapShellCtx.Provider>
+      ) : null}
 
       {/* ④ 「关于」弹窗。★ 放在 Provider **外** —— 它只读数据（`loadCityIndex`），
              不需要任何地图能力；也**不带 `data-overlay`**：那是给 `fitView` 算

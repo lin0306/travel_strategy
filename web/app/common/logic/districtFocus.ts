@@ -12,8 +12,8 @@
  * ## 落点：一个点 + 一档定值（2026-10-28 定稿）
  * | 点的东西 | 停在哪个点（`center`） | 落到多深（`zoom`） |
  * |---|---|---|
- * | 省徽标 | 下辖各市中心的 medoid | `PROVINCE_DRILL_ZOOM`（7） |
- * | 市徽标 | 下辖各区中心的 medoid | `CITY_DRILL_ZOOM`（10.5） |
+ * | 省徽标 | 下辖各市中心的 medoid（**只算有内容的那些**，见 `anchorOf`） | `PROVINCE_DRILL_ZOOM`（7） |
+ * | 市徽标 | 下辖各区中心的 medoid（同上） | `CITY_DRILL_ZOOM`（10.5） |
  * | **区徽标** | **它自己那些景点的 medoid**（一个都没有才用行政框中心） | `DISTRICT_DRILL_ZOOM`（12） |
  *
  * ★★ 2026-10-28 之前这里是"框一片点 → `fitBounds` → 缩放由框反推"。用户否掉了：
@@ -33,6 +33,7 @@
  *   现在落点是定值、不再收缩，但这条同样成立：锚在空地上，那一屏就是空的。
  */
 
+import { isSelfCity } from '~/common/data/regions'
 import {
   CITY_DRILL_ZOOM,
   DISTRICT_DRILL_ZOOM,
@@ -53,9 +54,12 @@ const ADMIN_SUFFIX = /(自治县|自治州|自治区|自治旗|林区|特区|新
  * 这个 adcode 是**市**（`510100`）—— 用来决定落入哪一档。
  *
  * ★ 只认"后两位 00 且不是 0000"：
- *   · 省 / 直辖市 / 特别行政区 `510000` / `110000` / `810000` → **不是**：
- *     它们下辖的是"市"或"区"，跨度量级是省，落 `PROVINCE_DRILL_ZOOM`；
+ *   · 省 `510000` → **不是**，它下辖的是市，跨度量级是省 ⇒ `PROVINCE_DRILL_ZOOM`；
  *   · 区 `510104` → **不是**，但区有自己的那一档（`DISTRICT_DRILL_ZOOM`，靠 `boxOf` 认领）。
+ * ★ **直辖市 / 特别行政区 / 中国台湾（`110000` / `810000` / `710000`）这里也是 `false`**，
+ *   但它们并不是"省那一档"—— 判它们要看**区划树上的 `isCity`**（`regions.isSelfCity`），
+ *   因为它们的 children 是**区**、用户点它要看的是**这座城** ⇒ 落 `CITY_DRILL_ZOOM`。
+ *   ⚠️ 别因为这里返回 `false` 就把它们当普通省处理（2026-11-26 用户报的就是这个）。
  * ★ 不用"有没有下级"判 —— 那要等 `childrenOf` 返回才知道，而且省与市都可能为空。
  */
 function isCityAdcode(adcode: string): boolean {
@@ -69,8 +73,9 @@ function isCityAdcode(adcode: string): boolean {
  *   未收录的市 `610300` 照样是市，`childrenOf` 给不出东西只影响**落点**，不影响**层级**。
  *
  * ★ 直辖市 / 特别行政区（`110000`）返回 `'province'` —— 它在区划树里既是省也是市
- *   （`isCity`），但"点它"这一下跨的量级是省那一档。要不要把卡片直接摊成市，
- *   是**展示层**的判断（看 `ProvinceDetail.isCity`），不在这里。
+ *   （`isCity`）。**面板**按省开卡（下面列的是它的区，`ProvinceDetail.isCity` 认领），
+ *   但**点击的缩放**按市那一档定（见 `focusPointsFor` 里的 `isSelfCity`）—— 两件事，
+ *   别因为改缩放就顺手把这里也改成 `'city'`（那会让卡片的层级跟着变）。
  */
 export function regionLevelOf(adcode: string): 'province' | 'city' | 'district' {
   if (adcode.endsWith('0000')) return 'province'
@@ -124,10 +129,20 @@ export function sameDistrict(poiDistrict: string | null | undefined, nodeName: s
   return stripAdminSuffix(poiDistrict) === stripAdminSuffix(nodeName)
 }
 
+/** 一个下辖单位的中心 + 它自己的内容量（用作落点权重，见 `anchorOf`） */
+export interface AnchorPoint extends LatLngLike {
+  /** `null` = 未收录（≠ 0）。缺省当"不知道"，不参与优先 */
+  poiCount?: number | null
+}
+
 /** 点这一下要用的数据源 —— 由页面把自己的数据接进来（两个页面的数据源不一样） */
 export interface FocusSources {
-  /** 「这一级下辖各单位」的中心点。拿不到就给空数组（→ 走下一支） */
-  childrenOf: (adcode: string) => LatLngLike[]
+  /**
+   * 「这一级下辖各单位」的中心点。拿不到就给空数组（→ 走下一支）。
+   *
+   * ★ 必须带上 `poiCount`：落点只在**有内容的那几个**里挑（见 `anchorOf`）。
+   */
+  childrenOf: (adcode: string) => AnchorPoint[]
   /**
    * 「这一级**自己**」的点位。
    *
@@ -250,9 +265,23 @@ export async function focusPointsFor(
   }
 
   // ② 省 / 市：停在下级各单位的 medoid（= 主城密区），落点是该级定值
-  const zoom = isCityAdcode(node.adcode) ? CITY_DRILL_ZOOM : PROVINCE_DRILL_ZOOM
+  /**
+   * ★★ 直辖市 / 特别行政区 / 中国台湾（树上 `isCity` 的省节点）**落市那一档**。
+   *
+   * 它们的 adcode 是 `110000` 这种"省级段式"，`isCityAdcode` 认不出来；但 children
+   * 直接是**区**，用户点「北京」要看的是**这座城**而不是整个华北。旧版一律落
+   * `PROVINCE_DRILL_ZOOM`（7）—— 实测那档视野横跨 ~1300km，点北京看到的是京津冀，
+   * 用户 2026-11-26 报的正是这个。改判 `isSelfCity` 后落 10.5，屏幕上直接铺出 16 个区。
+   *
+   * ★ 顺序不能反：先 `isCityAdcode` 短路掉全国 300 多个普通市（纯字符串判断，不读树），
+   *   只有 `XX0000` 才去问树。
+   * ★ 这一处是**唯一**决定"点这一级落多深"的地方 —— 四个入口（首页 / 省级页 /
+   *   城市页区图层 / 搜索命中地区）都汇到 `focusPointsFor`，别在别处再判一次。
+   */
+  const isCityLevel = isCityAdcode(node.adcode) || (await isSelfCity(node.adcode))
+  const zoom = isCityLevel ? CITY_DRILL_ZOOM : PROVINCE_DRILL_ZOOM
   const children = src.childrenOf(node.adcode)
-  if (children.length > 0) return { center: densestPoint(children) ?? self, zoom, empty: false }
+  if (children.length > 0) return { center: anchorOf(children) ?? self, zoom, empty: false }
 
   const pois = await src.poisOf(node.adcode, name)
   if (pois.length > 0) return { center: densestPoint(pois) ?? self, zoom, empty: false }
@@ -329,6 +358,29 @@ export function densestPoint(points: LatLngLike[]): LatLngLike | undefined {
     }
   }
   return best
+}
+
+/**
+ * 下辖单位里该把镜头锚在哪一枚 —— **先只挑有内容的**，再取 medoid。
+ *
+ * ## 为什么不能直接对全部下辖单位取 medoid（2026-11-26 用户报「57 条对不上」）
+ * 中国台湾下辖 20 个县市，但收录的 57 条**全在台北**，其余 19 个 `poiCount` 是 0。
+ * 20 个中心铺满全岛 ⇒ medoid 落在**南投一带**（几何最密的中间）⇒ 落市档 z10.5
+ * 只看得见中部几个「0 个 / 待收录」的徽标，而全国页明明写着「台湾 57」——
+ * 用户以为数据丢了。同样的形状还会出现在「只收录了省会」的省、
+ * 「只有一个区有内容」的市。
+ *
+ * ⇒ 有内容的那些先筛出来再算 medoid：台湾只剩台北 ⇒ 落在 57 条真正所在的地方。
+ *   **一个都没有**（未收录的省 / 市）才退回全部 —— 那时"落哪"只能靠几何，
+ *   而且落点本来就是给用户看"这里还没做"的空区域，不会误导。
+ *
+ * ★ 不用 `poiCount` 加权求和：加权会让"成都 300、其余各 5"的省直接等于成都，
+ *   而"点省看全省下辖的市"要的仍是**它们之间**的中间位置。只要不是**零**，
+ *   各市就该等权参与 —— 这条与「有内容 vs 没内容」是两回事。
+ */
+export function anchorOf(children: AnchorPoint[]): LatLngLike | undefined {
+  const withPoi = children.filter((c) => (c.poiCount ?? 0) > 0)
+  return densestPoint(withPoi.length > 0 ? withPoi : children)
 }
 
 /**

@@ -1,26 +1,31 @@
 {
   "daily": {
-    "period": "2026-11-26",
+    "period": "2026-11-27",
     "apis": {
       "geocoder": {
-        "requests": 21,
-        "units": 21,
+        "requests": 20,
+        "units": 20,
         "quota": 10000
       },
       "place_search": {
-        "requests": 200,
-        "units": 200,
+        "requests": 201,
+        "units": 201,
         "quota": 200
       }
     }
   },
-  "updatedAt": "2026-11-26T00:16:32",
+  "updatedAt": "2026-11-27T00:23:08",
   "monthly": {
     "period": "2026-11",
     "apis": {
       "amap_place": {
-        "requests": 126,
-        "units": 126,
+        "requests": 139,
+        "units": 139,
+        "quota": null
+      },
+      "amap_district": {
+        "requests": 129,
+        "units": 129,
         "quota": null
       }
     }

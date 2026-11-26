@@ -4910,14 +4910,23 @@ def check_district_focus() -> None:
         #   （重庆渝中 24 个挤半岛 + 1 个在 93km 外 ⇒ 几何中心锚定看得见 0 个，medoid 24 个）
         #
         # ★ 判据必须是**次数**，不能是"出现过" —— 三个分支（区 / 下级中心 / 自己的点位）
-        #   各有一处 `center: densestPoint(`，只把**区那一支**换成徽标中心时
+        #   各有一处落点计算，只把**区那一支**换成徽标中心时
         #   "出现过"仍然为真（第一次反证就是这样漏掉的：改后残留 2 处，AE 全绿）。
-        n_anchor = f_text.count('center: densestPoint(')
+        # ★ 2026-11-26：下级中心那一支改走 `anchorOf(children)`（只在**有内容**的下辖
+        #   单位里取 medoid —— 否则台湾 57 条会被 20 个县市的 medoid 拉到南投）。
+        #   于是第 3 处不再以 `densestPoint(` 出现，判据要认这两种写法，
+        #   并另外守住"`anchorOf` 自己仍然回落到 `densestPoint`"。
+        n_anchor = f_text.count('center: densestPoint(') + f_text.count('center: anchorOf(')
         if n_anchor < 3:
             problems.append(
-                f'{focus_rel} 里 `center: densestPoint(` 只有 {n_anchor} 处（要 3 处：'
+                f'{focus_rel} 里落点计算只有 {n_anchor} 处（要 3 处：'
                 '区 / 下级中心 / 自己的点位）—— 少了那一支的落点会停在几何中心，'
                 '而点散在四周时那是空地（一屏什么都没有）'
+            )
+        if 'anchorOf(children)' in f_text and 'densestPoint(withPoi.length > 0 ? withPoi : children)' not in f_text:
+            problems.append(
+                f'{focus_rel} 的 `anchorOf` 没有回落到 `densestPoint` —— '
+                '「最密的那一枚」是落点的唯一定义，换成均值/几何中心就回到空地'
             )
         if re.search(r'^\\s*minZoom', f_text, re.M):
             problems.append(
@@ -8091,6 +8100,10 @@ def main() -> int:
     check_doc_head()
     check_mobile_input()
     check_drag_brake()
+    check_first_paint()
+    check_municipality_zoom()
+    check_count_parity()
+    check_district_outline_sources()
     check_poster_key_proxy()
     check_build_scale()
 
@@ -9145,6 +9158,412 @@ def check_drag_brake() -> None:
         problems.append(f'{ml_rel} 解绑时没调 `detachBrake()` —— 来回切页面会越挂越多')
 
     check('BM. 拖拽抬手即停（引擎惯性必须被刹住）', problems, 4, hits)
+
+
+def check_first_paint() -> None:
+    """BN. 首屏只出底图，端别定了才渲染界面（2026-11-26）。
+
+    ## 用户原话
+    「界面打开的时候，应该是先只加载地图底图的，先不显示其他东西，先判断当前是 pc 端
+    还是移动端，确定是哪个端了，再往后加载，现在启动的时候会先显示移动端的界面」
+
+    ## 为什么原来会先出移动端
+    SSG（`ssr:false` + 预渲染）时端别未知，`useIsMobile()` 的服务端快照只能是 `true`
+    （移动优先，躲 hydration mismatch）。于是**预渲染 HTML 就是移动端结构**：移动顶栏 +
+    右下四个 40px 工具按钮 + 抽屉。浏览器先画这份 HTML，等 JS 下载、水合、`getSnapshot()`
+    读到 `false` 才换成桌面 —— 中间那段就是用户看到的「先显示移动端界面」。
+
+    ## 修法
+    补第三个问题「端别判定了没有」（`useDeviceReady`：服务端 `false`、客户端 `true`），
+    外壳在**未判定时连端相关 DOM 都不下发**。水合瞬间（paint 之前）一次性渲染真实端。
+
+    ## 判据（任何一条退回去，首屏就会重新闪，而且**不报错**）
+    | 判据 | 退化后 |
+    |------|--------|
+    | 服务端快照不是 `false` | 预渲染 HTML 重新带上移动端 UI（`_tmp/probe_first_paint.mjs` 实测：桌面视口出现移动工具条 23 帧） |
+    | 外壳没用 `deviceReady` 门住 Provider | 门控写了但没接上，等于没有 |
+    | `useIsMobile` 的服务端快照不是 `true` | 反过来变成桌面优先 ⇒ 移动端水合 mismatch（原注释里 2026-09-21 那个 bug） |
+
+    ★ 判据串一律拆开拼：本 docstring 逐字提到这些名字，不拆会自指成假绿。
+    """
+    label = 'BN. 首屏只出底图 · 端别判定后才渲染界面（预渲染 HTML 不许带端结构）'
+    problems: list[str] = []
+    hits = 0
+
+    uv_rel = 'app/common/logic/useViewport.ts'
+    uv = strip_comments(read_app(uv_rel))
+    hits += 1
+    if 'export function useDevice' + 'Ready(' not in uv:
+        problems.append(
+            f'{uv_rel} 没有导出 `useDeviceReady` —— 外壳就只剩 `useIsMobile`，而它的服务端'
+            '快照必须是移动端，预渲染 HTML 又会带出一整套移动界面'
+        )
+    ready_body = _brace_body(uv, r'function getReadyOnServer\(')
+    if not ready_body:
+        problems.append(f'{uv_rel} 找不到端别「未判定」的服务端快照 —— 门控没有依据')
+    elif 'return false' not in ready_body:
+        problems.append(
+            f'{uv_rel} 的「端别已判定」服务端快照不是 false —— 预渲染 HTML 会重新带上'
+            '整套移动端界面，桌面用户先看到移动布局再"跳"成桌面（2026-11-26 报的就是这个）'
+        )
+
+    hits += 1
+    if 'MOBILE_' + 'ON_SERVER = true' not in uv or not re.search(
+        r'useSyncExternalStore\(subscribeMobile, getMobileSnapshot, \(\) => MOBILE_' + r'ON_SERVER\)', uv
+    ):
+        problems.append(
+            f'{uv_rel} 的 `useIsMobile` 服务端快照不再稳定为「移动端」—— 改成读真实视口会'
+            '让水合首帧与预渲染结构不一致，React 丢整棵树重渲染（2026-09-21 那个 bug）'
+        )
+
+    hits += 1
+    ms = strip_comments(read_app('app/routes/map-shell.tsx'))
+    if not re.search(r'\{device' + r'Ready \? \(\s*<MapShellCtx\.Provider', ms):
+        problems.append(
+            'map-shell 没有用 `deviceReady` 门住 `MapShellCtx.Provider` —— 端别未定时仍会'
+            '渲染整块界面，"首屏只剩底图"就不成立'
+        )
+
+    check(label, problems, 3, hits)
+
+
+def check_municipality_zoom() -> None:
+    """BO. 直辖市 / 特区 / 中国台湾点徽标落**市**那一档（2026-11-26）。
+
+    ## 用户原话
+    「地图标签点击，现在是省会放大到省地图大小，市放大到市地图大小，但是像北京、
+      天津、香港、台湾这种，是直辖市，所以点的时候应该是放大到市级，而不是放大到省级」
+
+    ## 根因
+    缩放档只看 adcode 的段式（`XX0100` 才算市）。直辖市 / 特别行政区 / 中国台湾的
+    adcode 是 `110000` 这种**省级段式**，于是被判成"省" ⇒ 落省档（7）。
+    实测那档视野横跨 ≈1300km：点北京看到的是整个京津冀，而不是北京这座城。
+
+    ## 修法
+    判据换成**区划树上的 `isCity`**（`regions.isSelfCity`）—— 与 `loadAllCityRows` /
+    `loadProvinceDetail` 同一个字段，`build.py` 按 adcode 段写入，**与收录状态无关**。
+
+    ## 各判据对应的退化形态（全都不报错）
+    | 判据 | 退化后 |
+    |------|--------|
+    | 没有 `isSelfCity` 导出 | 没人回答"这个省自身是不是市"，只能回去硬编码白名单 |
+    | 它不读树上的 `isCity` | 改按 `cityId` 反推 ⇒ **未收录的天津**（`cityId` 为 null）重新变成普通省 |
+    | `focusPointsFor` 不用它 | 函数写了却没接线，行为与改前完全一样 |
+    | 普通省仍落省档 | 反向退化：所有省都放大到 10.5，「点省看全省」没了 |
+
+    ★ 判据串一律拆开拼：本 docstring 逐字提到这些名字，不拆会自指成假绿。
+    """
+    label = 'BO. 直辖市 / 特区 / 台湾点徽标落「市」那一档（不是省档）'
+    problems: list[str] = []
+    hits = 0
+
+    rg_rel = 'app/common/data/regions.ts'
+    rg = strip_comments(read_app(rg_rel))
+    hits += 1
+    if 'export async function isSelf' + 'City(' not in rg:
+        problems.append(
+            f'{rg_rel} 没有导出 `isSelfCity` —— 「这个省级单位自身就是一座市」没了唯一出处，'
+            '缩放档只能回去硬编码 adcode 白名单'
+        )
+    hits += 1
+    body = _brace_body(rg, r'function isSelf' + r'City\(')
+    if not body:
+        problems.append(f'{rg_rel} 找不到 `isSelfCity` 的函数体 —— 判据无从检查')
+    elif '?.isCity' not in body:
+        problems.append(
+            f'{rg_rel} 的 `isSelfCity` 没有读树上的 `isCity` —— 换成硬编码白名单或按 '
+            '`cityId` 反推，**未收录的天津**会重新被判成普通省（点它又只放大到省档）'
+        )
+
+    df_rel = 'app/common/logic/districtFocus.ts'
+    df = strip_comments(read_app(df_rel))
+    hits += 1
+    if 'isSelf' + 'City(' not in df:
+        problems.append(
+            f'{df_rel} 的 `focusPointsFor` 没有用 `isSelfCity` —— 缩放档仍只认 adcode 段式，'
+            '点北京 / 天津 / 香港 / 台湾还是省档（2026-11-26 用户报的正是这个）'
+        )
+    hits += 1
+    # ★ 必须先剥掉 import 语句再判：`import { PROVINCE_DRILL_ZOOM } from ...` 这一行
+    #   会让「省档还在用」永远为真 —— 2026-11-26 反证实测：把三元里的省档改成
+    #   `const zoom = CITY_DRILL_ZOOM` 之后本条仍然报绿（纯属 import 在撑）。
+    df_use = re.sub(
+        r"import\s*\{[\s\S]*?\}\s*from\s*['\"][^'\"]+['\"]", '', df
+    )
+    if 'PROVINCE_DRILL_' + 'ZOOM' not in df_use:
+        problems.append(
+            f'{df_rel} 里省档只在 import 中出现了 —— 反向退化：所有省徽标都放大到市档（10.5），'
+            '「点省看全省下辖的市」这条路没了'
+        )
+
+    check(label, problems, 4, hits)
+
+
+def check_count_parity() -> None:
+    """BP. 「省级说 N 个」⇒ 放大后还必须看得见那 N 个（2026-11-26）。
+
+    ## 用户原话
+    「我在缩小到省级时，显示有 57 条数据，但是放大之后好像对不上」
+
+    ## 真因（三处叠在一起，全都不报错）
+    1. **数据**：`subdistricts/710000.json`（台湾省，20 个县市）不在
+       `sync_subdistrict_counts` 的回填范围（那一步按**已收录城市**跑，台湾收的是
+       `711000` 台北）⇒ 20 个 `poiCount` 全是 `None` ⇒ 区索引里「台北」写"待收录"，
+       而它明明有 57 条（那 12 个区之和正好 57）。
+    2. **落点**：`loadAllCityRows` 对 `isCity` 省只 push 省自己 ⇒ 首页"点这个省锚到哪"
+       拿不到下级 ⇒ 掉兜底、停在**省中心**（南投），而 57 条全在台北。
+    3. **面板**：`loadProvinceDetail` 的 `isCity` 分支把省自己当本页的城，省节点
+       `cityId` 是 null ⇒ 写「台湾还没收录」，与同一屏的「台北 57」互相打脸。
+
+    ## 判据（落行为，不落名字）
+    | 判据 | 退化后 |
+    |------|--------|
+    | 区索引不回退树上的计数 | 台北又是「—」，省级 57 与放大后一屏「—」再次对不上 |
+    | 落点不筛「有内容的」 | 台湾 20 个县市的 medoid 回南投，57 条在 5 屏之外 |
+    | `childrenOf` 不带 `poiCount` | 上面那条筛不出来（恒 0 ⇒ 退回全部） |
+    | 自辖省不把已收录的 children 进清单 | 点「台北 57」弹"还没收录"，进不去城市页 |
+    | 省详情的 isCity 分支不回退 | 面板写"台湾还没收录"，地图上却铺着 57 |
+    """
+    label = 'BP. 省级计数与放大后的徽标同口径（自辖市的下级 · 落点 · 面板）'
+    problems: list[str] = []
+    hits = 0
+
+    # ── ① 区索引：分片缺计数时回退区划树 ──
+    bp_rel = 'pipeline/assemble/build.py'
+    bp_path = REPO / bp_rel
+    bp = strip_py_comments(bp_path.read_text(encoding='utf-8')) if bp_path.exists() else ''
+    hits += 1
+    # ★ 判据带类型注解：只写 `tree_counts` 会被改名的 `tree_counts_unused` 蒙过去
+    #   （2026-11-26 反证实测）
+    if 'tree_counts: dict[str, int] = {}' not in bp:
+        problems.append(
+            f'{bp_rel} 的 `build_district_index` 不再回退区划树的计数 —— '
+            '中国台湾 20 个县市在分片里全是 None（那一步只按**已收录城市**回填），'
+            '「台北」会写回"待收录"，省级的 57 与放大后的一屏「—」又一次对不上'
+        )
+    hits += 1
+    if 'tree_counts.get(ad)' not in bp:
+        problems.append(
+            f'{bp_rel} 没有把兜底值真的用上（`tree_counts.get(ad)`）—— '
+            '建了索引表却不赋值，等于什么都没做'
+        )
+
+    # ── ② 落点只在「有内容的」下辖单位里取 medoid ──
+    df_rel = 'app/common/logic/districtFocus.ts'
+    df = strip_comments(read_app(df_rel))
+    hits += 1
+    # ★ 判据是**完整的筛选表达式**：只写 `withPoi` 时把 filter 改成 `() => false`
+    #   仍然"存在"（2026-11-26 反证实测）
+    if 'children.filter((c) => (c.poiCount ?? 0) > 0)' not in df:
+        problems.append(
+            f'{df_rel} 的落点不再筛「有内容的下辖单位」—— '
+            '台湾 20 个县市的 medoid 会落回南投，57 条全在台北（5 屏之外），'
+            '用户点「台湾 57」看到一屏「—」'
+        )
+
+    # ── ③ 数据源必须把计数带上来，否则上一条恒空 ──
+    hits += 1
+    # ★ 必须落在 `AnchorPoint` 这个**接口体**里：`focusPointsFor` 的 node 参数上
+    #   也有一个 `poiCount?: number | null`，只判文件级子串会被它撑成假绿
+    ap_body = _brace_body(df, r'interface AnchorPoint')
+    if not ap_body or 'poiCount?: number | null' not in ap_body:
+        problems.append(
+            f'{df_rel} 的 `childrenOf` 不再接收 `poiCount`（`AnchorPoint` 上没有这个字段）—— '
+            '"有内容的那几个"恒为空集，落点退回全部下辖单位的 medoid'
+        )
+
+    rg_rel = 'app/common/data/regions.ts'
+    rg = strip_comments(read_app(rg_rel))
+
+    # ── ④ 自辖省：已收录的 children 也要进市级清单 ──
+    hits += 1
+    if 'if (!c.cityId) continue' not in rg:
+        problems.append(
+            f'{rg_rel} 的 `loadAllCityRows` 不再把自辖省里**已收录的**下级放进清单 —— '
+            '中国台湾的 711000 台北进不来 ⇒ 点「台北 57」开的城市卡写"还没收录"，'
+            '市级那一档也铺不出它'
+        )
+
+    # ── ⑤ 省详情：省自己没收录时，用已收录的下级顶上 ──
+    hits += 1
+    if "const own = node.cityId !== null ? node :" not in rg:
+        problems.append(
+            f'{rg_rel} 的 `loadProvinceDetail` 没有"省自己没收录就用已收录下级顶上"的分支 —— '
+            '点台湾的面板会写「台湾还没收录」，而同一屏地图上铺着「台北 57」'
+        )
+
+    check(label, problems, 5, hits)
+
+
+def check_district_outline_sources() -> None:
+    """BQ. 区面的「精确轮廓」必须真的覆盖到台港澳（2026-11-27）。
+
+    ## 用户原话
+    「更新区县地理数据的时候，是不是忘记更新台湾了，台湾这个区划数据怎么方方正正的，
+      还有澳门也是」
+
+    ## 真因（三条独立的原因，都不报错、都在前端表现为"面很粗"）
+    1. **自辖省的下辖县市没有自己的包**。`targets()` 对 `isCity` 省只收**省码**一个键，
+       而台湾的下级是县市（`711000` 台北…）—— 前端走进台北市会按
+       `districts-own/711000.geo.json` 取区面，那个键**从来没被生成过** ⇒ 台北 12 个区
+       一直用腾讯那份（每区 5~7 点）。
+    2. **码与名字两头都对不上时没有退路**。台北的 12 个区：腾讯 `711001` vs 高德
+       `710101`，且 `amap_children('711000')` 返回的是**花莲县的乡镇**（在高德，`711000`
+       是花莲不是台北）⇒ 按码查失败、按名字查也全落空，12 个区全部抓不到。
+    3. **澳门是"一个腾讯区 ← 多个高德区"**。腾讯 3 块（半岛/氹仔/路环，5/3/3 个点）
+       对高德 8 个堂区，名字与码**全不同** ⇒ 一条精确面都拿不到，前端只能画那三个
+       盖住海面的大三角。
+
+    ## 判据（落行为，不落名字）—— 技术侧 5 条 + 数据侧 3 条
+    | 判据 | 退化后 |
+    |------|--------|
+    | `targets` 收自辖省下辖县市的包 | 台北 12 个区永远只有腾讯的锯齿（用户截图） |
+    | 名字对不上就顺**父级名单**找包自己的码 | 台北 12 个区全抓不到（`711000` 在高德是花莲） |
+    | 重名按 bbox 面积比择优 | 「新竹市/新竹县」「嘉义市/嘉义县」静默互换，位置错 100km |
+    | 澳门按成员表**并集**，且先并集后抽稀 | 退回三个大三角；或抽稀后共享边顶点不再相同 ⇒ 并集碎成一片小环 |
+    | 写盘按 `nodes` 收口 | 历史脏 key（`820000` 那个 91 点环其实是花地玛堂区）永远留在盘里 |
+    | 分片真有这些区、点数够 | 代码全对但没跑抓取 = 前端还是退回腾讯那份 |
+    """
+    label = 'BQ. 区面精确轮廓覆盖台港澳（自辖省下级 · 名字兜底 · 澳门并集）'
+    problems: list[str] = []
+    hits = 0
+
+    s11_rel = 'pipeline/steps/step11_district_outlines.py'
+    s11_path = REPO / s11_rel
+    s11 = strip_py_comments(s11_path.read_text(encoding='utf-8')) if s11_path.exists() else ''
+
+    def _py_body(src: str, name: str) -> str:
+        """切出一个**顶层函数**的函数体（从 `def name(` 到下一个顶格 `def`）。
+
+        ★ 不能用 `_brace_body`：那是给 TS 按花括号配对的，Python 的函参注解与
+          f-string 里都有 `{`，会切出半个函数（2026-11-27 实测：`_shape_score`
+          与 `fetch_merged` 都返回空 ⇒ 两条判据假红）。
+        """
+        m = re.search(rf'^def {re.escape(name)}\(', src, re.M)
+        if not m:
+            return ''
+        nxt = re.search(r'^(?:def |class )', src[m.end():], re.M)
+        return src[m.end(): m.end() + nxt.start()] if nxt else src[m.end():]
+
+    # ── ① 自辖省的下辖县市也要成包 ──
+    hits += 1
+    # ★ 判据是**完整表达式**：只判 `for c in p.get("children")` 会被上面那个普通省分支
+    #   的同名循环蒙过去（那个循环收的是市，判不出"县市下面还有区"这件事）
+    if '(DISTRICTS / f"{cid}.geo.json").exists()' not in s11:
+        problems.append(
+            f'{s11_rel} 的 `targets` 不再为自辖省的下辖县市建包 —— '
+            '中国台湾 711000 台北的 `districts-own` 分片永远不会生成，'
+            '它下面 12 个区只能继续用腾讯那份 5~7 点的锯齿（用户 2026-11-27 截图）'
+        )
+
+    # ── ② 名字对不上时顺父级名单找回包自己的高德码 ──
+    hits += 1
+    if 'up = parent[:2] + "0000"' not in s11:
+        problems.append(
+            f'{s11_rel} 的 `kids_of_bundle` 丢了"顺父级名单找回包自己的码"这一步 —— '
+            '在高德 `711000` 是**花莲县**（不是台北），`amap_node("711000")` 给回的是'
+            '花莲的乡镇，台北 12 个区按名字对齐会全部落空'
+        )
+
+    # ── ③ 重名必须用几何（面积比）决胜负 ──
+    hits += 1
+    score_body = _py_body(s11, '_shape_score')
+    if not score_body or '_overlap(' not in score_body or 'math.sqrt(max(ratio' not in score_body:
+        problems.append(
+            f'{s11_rel} 的 `_shape_score` 不再同时用 bbox 重合系数**和**面积比 —— '
+            '县把市包在里面 ⇒ 只比重合度会永远选中大的那个，'
+            '「新竹市/新竹县」「嘉义市/嘉义县」会被静默互换（位置错 100km、前端看不出来）'
+        )
+
+    # ── ④ 澳门：并集必须发生在抽稀之前，而且这个并集得**真的被调用** ──
+    hits += 1
+    merge_body = _py_body(s11, 'fetch_merged')
+    if not merge_body or 'dissolve_rings(rings)' not in merge_body:
+        problems.append(
+            f'{s11_rel} 的 `fetch_merged` 不再对**原始**环做并集（`dissolve_rings(rings)`）—— '
+            '腾讯那 3 块（各 5/3/3 个点）没有精确面可用，前端只能画盖住海面的大三角；'
+            '而先抽稀再并集的话，抽稀是各环独立做的，共享边顶点不再逐点相同、并集碎成小环'
+        )
+    hits += 1
+    # ★ 判**调用点**而不是常量名：只判 `MERGE_MEMBERS` 时，把 `run_bundle` 里的遍历
+    #   改成 `for key, members in {}.items()` 仍然"存在"（2026-11-27 反证实测）
+    if 'for key, members in (MERGE_MEMBERS.get(parent) or {}).items():' not in s11:
+        problems.append(
+            f'{s11_rel} 的 `run_bundle` 不再遍历澳门成员表 —— 常量还在、但没任何人用它，'
+            '澳门又回到"三条精确面都没有"，前端画大三角'
+        )
+
+    # ── ⑤ 写盘按 nodes 收口（清历史脏 key）──
+    hits += 1
+    if 'allowed = {k for k, _ in t["nodes"]}' not in s11:
+        problems.append(
+            f'{s11_rel} 的 `run_bundle` 不再按 `nodes` 收口写盘 —— '
+            '`districts-own/820000.geo.json` 里那个 key 写成 `820000` 的脏环（其实是'
+            '花地玛堂区）会一直留在盘里，前端永远查不到它'
+        )
+
+    # ── ⑥ 数据侧：分片真有这些区、点数够（代码对 ≠ 数据已抓）──
+    def _own(key: str) -> dict:
+        p = REPO / 'data' / '_generated' / 'districts-own' / f'{key}.geo.json'
+        if not p.exists():
+            return {}
+        try:
+            # ★ 直接 json.loads 原文：`strip_comments` 的块注释正则会把含 `/*` 的
+            #   内容吃到下一个 `*/`（见 MEMORY 里那条坑），读 json 一律绕开它
+            return json.loads(p.read_text(encoding='utf-8')).get('polygons') or {}
+        except Exception:                                      # noqa: BLE001
+            return {}
+
+    def _pts(rings) -> int:
+        return sum(len(r) for r in (rings or [])) // 2
+
+    def _members(key: str) -> list[str]:
+        p = REPO / 'data' / '_generated' / 'subdistricts' / f'{key}.json'
+        if not p.exists():
+            return []
+        try:
+            return [str(c.get('adcode')) for c in
+                    (json.loads(p.read_text(encoding='utf-8')).get('children') or [])
+                    if c.get('adcode')]
+        except Exception:                                      # noqa: BLE001
+            return []
+
+    # ⑥-1 中国台湾 20 个县市
+    hits += 1
+    tw = _own('710000')
+    tw_miss = [ad for ad in _members('710000') if ad not in tw]
+    if tw_miss:
+        problems.append(
+            f'`districts-own/710000.geo.json` 缺 {len(tw_miss)} 个县市的面（{", ".join(tw_miss[:4])}…）—— '
+            '台湾的地级徽标会退回腾讯那份极粗的轮廓；重跑 '
+            '`python pipeline/run.py district-outline --only=710000`'
+        )
+
+    # ⑥-2 中国台湾 711000 台北下的 12 个区（用户截图那一屏）
+    hits += 1
+    tp = _own('711000')
+    tp_members = _members('711000')
+    tp_miss = [ad for ad in tp_members if ad not in tp]
+    tp_thin = [ad for ad in tp_members if ad in tp and _pts(tp[ad]) < 20]
+    if not tp_members or tp_miss or tp_thin:
+        problems.append(
+            f'`districts-own/711000.geo.json` 的台北区面不完整'
+            f'（缺 {len(tp_miss)} 个 / 点数不足 20 的 {len(tp_thin)} 个）—— '
+            '台北 12 个区会退回腾讯那份 5~7 点的锯齿（就是用户 2026-11-27 截图里那个"方方正正"）'
+        )
+
+    # ⑥-3 澳门 3 块（并且没有那个脏 key）
+    hits += 1
+    mo = _own('820000')
+    mo_bad = [ad for ad in _members('820000') if _pts(mo.get(ad)) < 12]
+    if mo_bad or '820000' in mo:
+        problems.append(
+            '`districts-own/820000.geo.json` 的澳门三块面不完整'
+            f'（点数不足的 {len(mo_bad)} 个{"，另有 820000 脏 key" if "820000" in mo else ""}）—— '
+            '重跑 `python pipeline/run.py district-outline --only=820000`'
+        )
+
+    check(label, problems, 9, hits)
 
 
 def check_build_scale() -> None:
