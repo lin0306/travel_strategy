@@ -1,0 +1,115 @@
+{
+  "id": "jimo-laoliu-museum",
+  "name": "即墨老酒博物馆",
+  "category": "scenic",
+  "subtype": "museum",
+  "summary": "中国北方唯一的黄酒专业馆，最动人的是那排半埋地下的百年酒缸。",
+  "description": "即墨老酒博物馆在即墨龙山街道开河路 666 号，由即墨黄酒厂 2009 年出资兴建，是中国北方唯一的黄酒专业博物馆，国家 3A 级景区、省级工业旅游示范点。七个展区顺着即墨老酒四千年的线走：从远古陶器、青铜酒具，到「古遗六法」黍米酿造工艺的复原、泥塑工序与盛唐酒坊沙盘，再往下是百年地下酒窖——一排排半埋的大缸，是全场最有分量的一段。末尾的品酒斋可以温一壶尝，出口就是卖场。位置在城郊，公共交通不便，得自驾或打车；中午闭馆两小时，午后过来最稳。",
+  "highlights": [
+    "中国北方唯一的黄酒专业博物馆，国家 3A 级景区",
+    "百年地下酒窖与「古遗六法」酿造工序复原",
+    "品酒斋可温一壶即墨老酒试味，出口即卖场"
+  ],
+  "location": {
+    "point": {
+      "lng": 120.530254,
+      "lat": 36.363211,
+      "coordSystem": "GCJ-02"
+    },
+    "address": "山东省青岛市即墨区龙山街道开河路666号",
+    "district": "即墨区",
+    "transportTip": "即墨城区自驾或打车约二十分钟；公交班次少，不建议纯公交"
+  },
+  "practical": {
+    "openHours": "8:00-11:30、13:30-16:30（中午闭馆）",
+    "openHoursRef": 0,
+    "ticket": "免费（品酒与购物另计）",
+    "ticketRef": 0,
+    "duration": "建议 45-90 分钟",
+    "durationMinutes": [
+      45,
+      90
+    ],
+    "priceLevel": "free"
+  },
+  "audience": [
+    "friends",
+    "elders",
+    "couple",
+    "family"
+  ],
+  "accessible": true,
+  "tips": [
+    "中午 11:30-13:30 闭馆，别卡在饭点过去",
+    "地下酒窖湿滑阴凉，带件外套",
+    "讲解是厂里的人，跟着走一遍比自己看展板值"
+  ],
+  "images": [],
+  "coverIndex": 0,
+  "tags": [
+    "黄酒",
+    "工业旅游",
+    "酒窖",
+    "3A"
+  ],
+  "popularity": 75,
+  "sources": [
+    {
+      "title": "即墨老酒官网·即墨老酒博物馆",
+      "url": "https://www.jmlj.com.cn/about/3.html",
+      "kind": "official",
+      "fetchedAt": "2026-11-26"
+    }
+  ],
+  "updatedAt": "2026-11-26",
+  "_geocoded": true,
+  "_imageQuery": {
+    "en": "Jimo Laojiu Museum",
+    "zh": "即墨老酒博物馆"
+  },
+  "review": {
+    "score": 4.27,
+    "verdict": "值得一去",
+    "facets": [
+      {
+        "label": "酒窖",
+        "score": 4.6,
+        "note": "百年地下酒窖，一排排半埋的大缸，全场最震撼"
+      },
+      {
+        "label": "展陈",
+        "score": 4.0,
+        "note": "七个展区讲四千年黄酒史与「古遗六法」工序"
+      },
+      {
+        "label": "交通",
+        "score": 2.8,
+        "note": "城郊，公交几乎不通，得自驾或打车"
+      },
+      {
+        "label": "时长",
+        "score": 3.6,
+        "note": "一小时够，中午闭馆两小时"
+      }
+    ],
+    "body": "地下酒窖是全场的高潮，一排排半埋的大缸走进去有焦糜的甜香，配着「古遗六法」的工序复原，能把北方黄酒讲明白。缺点是位置在城郊、公交几乎不通，只能自驾或打车；中午 11:30-13:30 闭馆，午后去最稳。馆不大，一小时够，末尾的品酒斋可以温一壶试味，出口就是卖场，容易被推销。",
+    "basis": "web",
+    "at": "2026-11-26",
+    "fits": [
+      "酒文化",
+      "自驾",
+      "半日"
+    ],
+    "avoid": [
+      "纯公交出行",
+      "中午去"
+    ],
+    "sources": [
+      "https://www.jmlj.com.cn/about/3.html"
+    ]
+  },
+  "_geocodeTitle": "即墨老酒博物馆",
+  "_geocodeSuspect": false,
+  "_noImage": true,
+  "district": "370215"
+}
