@@ -8106,6 +8106,7 @@ def main() -> int:
     check_district_outline_sources()
     check_poster_key_proxy()
     check_build_scale()
+    check_selfcity_rows()
 
     print('')
     for n in notes:
@@ -9376,8 +9377,10 @@ def check_count_parity() -> None:
     rg = strip_comments(read_app(rg_rel))
 
     # ── ④ 自辖省：已收录的 children 也要进市级清单 ──
+    # ★ 认两种写法：老的是循环里 `if (!c.cityId) continue`，2026-11-27 改成
+    #   先 `filter` 出 `contained`（顺便把本体镜像挡掉）再 push。
     hits += 1
-    if 'if (!c.cityId) continue' not in rg:
+    if 'if (!c.cityId) continue' not in rg and 'filter((c) => c.cityId' not in rg:
         problems.append(
             f'{rg_rel} 的 `loadAllCityRows` 不再把自辖省里**已收录的**下级放进清单 —— '
             '中国台湾的 711000 台北进不来 ⇒ 点「台北 57」开的城市卡写"还没收录"，'
@@ -9681,6 +9684,143 @@ def check_build_scale() -> None:
         )
 
     check(label, problems, 5, hits)
+
+
+def check_selfcity_rows() -> None:
+    """BR. 「省即市」的计数口径（2026-11-27）。
+
+    用户报「省市区的数值显示不一致」：省级档「香港 57」，放大一档变「香港 0」，
+    再放大一档各区又是 18 / 11 / 5… 加回 57。
+
+    ## 三个独立的退化，表现都是"同一个数在两个层级对不上"
+
+    | 退化 | 机制 | 屏幕现象 |
+    |------|------|---------|
+    | 本体镜像 | build 的「县级城市补挂」把**已收录的直辖市自身**当成"树里没有节点的县级城市"，补挂到它自己的 `children` 里（`matched_adcodes` 漏记省自身 adcode） | 同一 adcode 两行（省 57 + 镜像 0），徽标后写覆盖先写 ⇒ 放大后 0；且每跑一次 build 多一枚，`poiCount` 双计 58→116 |
+    | 空省徽标 | 自辖省 `cityId` 为 null、下级却有已收录的（台湾 → 台北），省自己仍被 push 进市级清单 | 台湾岛上同时「台湾 —」和「台北 57」，读起来像没收录 |
+    | 上下级同档 | 区索引里 `711000` 台北与它下辖的 12 个区并存 | 区级档「台北 57」+「中正区 7」「文山区 6」同屏，57 被数了两遍 |
+
+    ## 判据为什么落在"数据形状"上
+    这三种都**不报错、不崩**，控制台干净 —— 只有把屏幕上的数字和另一档的数字对着看
+    才发现。所以前两条直接读 `district-tree.json` 验形状（镜像在不在、poiCount 是否等于
+    子级之和），后五条验代码里那三处挡板还在。
+
+    ★ 判据串一律拆开拼：本段 docstring 逐字写着这些名字，不拆会让注释自己把判据喂绿。
+    """
+    label = 'BR. 「省即市」的计数口径（镜像节点 · 上下级同档去重）'
+    problems: list[str] = []
+    hits = 0
+
+    # ── ①② 区划树的数据形状 ──
+    tree_p = REPO / 'data' / '_generated' / 'district-tree.json'
+    tree = None
+    if tree_p.exists():
+        try:
+            tree = json.loads(tree_p.read_text(encoding='utf-8'))
+        except Exception:                                       # noqa: BLE001
+            tree = None
+
+    provs = [p for p in ((tree or {}).get('provinces') or []) if p.get('isCity')]
+
+    hits += 1
+    if not provs:
+        problems.append(
+            'data/_generated/district-tree.json 缺失或没有任何 `isCity` 省 —— '
+            '直辖市 / 特别行政区会被当成普通省，市级档铺出一屏「东城 —」这样的区徽标'
+        )
+    else:
+        mirrored = []
+        for p in provs:
+            pa = str(p.get('adcode') or '')
+            if any(str(c.get('adcode') or '') == pa for c in (p.get('children') or [])):
+                mirrored.append(f"{p.get('name')}({pa})")
+        if mirrored:
+            problems.append(
+                '这些「省即市」单位的 children 里又长出了与自身同 adcode 的镜像节点：'
+                + '、'.join(mirrored)
+                + ' —— 前端会拿到同一 adcode 两行（省自己的 57 + 镜像的 0），'
+                '徽标按 adcode 落位、后写覆盖先写 ⇒ 省级 57、放大一档变 0'
+            )
+
+    hits += 1
+    if provs:
+        mism = []
+        for p in provs:
+            s = sum(int(c.get('poiCount') or 0) for c in (p.get('children') or []))
+            pc = int(p.get('poiCount') or 0)
+            if pc != s:
+                mism.append(f"{p.get('name')} 省 {pc} ≠ 区之和 {s}")
+        if mism:
+            problems.append(
+                '「省即市」单位的 poiCount 与下级之和不等（'
+                + '；'.join(mism)
+                + '）—— 多半是镜像节点被计进去了：省自己算一次、镜像又算一次，'
+                '省级徽标会显示双倍（实测北京 58 → 116）'
+            )
+
+    # ── ③ 前端：市级清单必须挡掉本体镜像 ──
+    # ★ 不能只查「串还在不在」：反证实测把判据改成 `false && c.adcode === p.adcode`
+    #   （恒 false，等于不过滤）时，子串照样命中 ⇒ 假绿。要看**定义体**：
+    #   它得是比较两个 adcode，且不能以常量短路开头。
+    rg = strip_comments(read_app('app/common/data/regions.ts'))
+    hits += 1
+    mdef = re.search(r'const\s+mirror\s*=\s*[^\n]*?=>\s*(.+)', rg, re.M)
+    mbody = (mdef.group(1) if mdef else '').strip()
+    ok_mirror = bool(re.search(r'adcode\s*===\s*p\.adcode', mbody)) and \
+        not mbody.startswith('false')
+    # 兼容直接写的形态（`if (c.adcode === p.adcode) continue`）
+    ok_mirror = ok_mirror or bool(re.search(r'if\s*\(\s*c\.adcode\s*===\s*p\.adcode', rg))
+    if not ok_mirror:
+        problems.append(
+            'loadAllCityRows 不再按 adcode 挡「本体镜像」—— 树里若残留一枚与省同 adcode '
+            '的 child，市级档就会铺出两个同坐标徽标（57 与 0），用户在两个缩放档看到不同数字'
+        )
+
+    # ── ④ 前端：省自身未收录、下级有已收录时不再铺空省徽标 ──
+    hits += 1
+    if 'p.cityId !== null || contained.' + 'length === 0' not in rg:
+        problems.append(
+            'loadAllCityRows 又无条件 push 省自己了 —— 中国台湾（省未收录、收的是台北）'
+            '会同时铺「台湾 —」和「台北 57」，前一枚读起来像"整个台湾没有内容"'
+        )
+
+    # ── ⑤ 前端：区级档挡掉已经当市铺过的那一枚 ──
+    hv = strip_comments(read_app('app/common/logic/useHomeView.ts'))
+    hits += 1
+    if '!cityAdcodes.' + 'has(' not in hv:
+        problems.append(
+            '区级档不再过滤「已当市铺过」的条目 —— 台湾的区索引里 711000 台北与它的 '
+            '12 个区并存，会「台北 57」+「中正区 7」「文山区 6」同屏，57 被数两遍'
+        )
+
+    # ── ⑥⑦⑧ 数据侧：补挂逻辑不许再把省自己挂成自己的下级 ──
+    bd = strip_py_comments(
+        (REPO / 'pipeline' / 'assemble' / 'build.py').read_text(encoding='utf-8')
+    ) if (REPO / 'pipeline' / 'assemble' / 'build.py').exists() else ''
+
+    hits += 1
+    if 'matched_adcodes.add(own' + '_adcode)' not in bd:
+        problems.append(
+            'build.py 的 sync_city_ids 没把省自身 adcode 记进 matched_adcodes —— '
+            '「县级城市补挂」会把已收录的直辖市当成"树里没有节点的县级城市"，'
+            '补挂到它自己的 children 下，每跑一次 build 就多一枚 0 值镜像'
+        )
+
+    hits += 1
+    if 'kids = [c for c in before if str(c.get("adcode") or "") != own' + '_adcode]' not in bd:
+        problems.append(
+            'build.py 不再清理「本体镜像」子节点 —— 历史存档里那 6 枚会在 rebuild 后原样留着，'
+            '前端的挡板只能治标，数据里依旧是"省下面还有一个自己"'
+        )
+
+    hits += 1
+    if 'adcode == str(prov.get("adcode")' not in bd:
+        problems.append(
+            'build.py 的「县级城市补挂」没有"省自身不许补挂"的挡板 —— '
+            '`matched_adcodes` 一旦漏记（比如换了新的匹配路径），镜像会立刻长回来'
+        )
+
+    check(label, problems, 8, hits)
 
 
 if __name__ == '__main__':

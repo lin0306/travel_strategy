@@ -140,6 +140,8 @@ export function useHomeView(): HomeView {
     () => [...new Set(cityRows.map((c) => c.cityId).filter((id): id is string => id !== null))],
     [cityRows],
   )
+  /** 已收录「市」的 adcode —— 区级档挡掉"已经当市铺过"的那一枚（理由见 `districts('district')`） */
+  const cityAdcodes = useMemo(() => new Set(cityRows.map((c) => c.adcode)), [cityRows])
 
   /**
    * 点位候选 + 两张索引 —— **同源**，都从 `poiCities` 派生。
@@ -284,10 +286,10 @@ export function useHomeView(): HomeView {
             poiCount: c.poiCount,
           }))
       }
-      // 区级（第四级）：**全国所有区**（构建期索引）。未收录城市的区 `poiCount: null`
-      // ⇒ 徽标显示「XX区 —」（待收录），与省 / 市两级的口径一致。
+      // 区级（第四级）：**全国所有区**（构建期索引）。未收录城市的区 `poiCount: null` ⇒ 徽标显示「XX区 —」（待收录），与省 / 市两级同口径。
       // ★ 不是 `subRows` —— 那个只有已收录城市（它服务的是"点市徽标框哪一片"）。
-      if (lvl === 'district') return districtIndex ?? []
+      // ★★ 已在市级档铺过的"市"要挡掉（`cityAdcodes`）：台湾索引里 711000 台北与它的 12 个区并存，不挡就「台北 57」+「中正区 7」同屏、57 被数两遍
+      if (lvl === 'district') return (districtIndex ?? []).filter((d) => !cityAdcodes.has(d.adcode))
       // 不该走到这里：本页最深就是区级（`POI_REVEAL_ZOOM` 之上归 `pois()` 管）
       return []
     },

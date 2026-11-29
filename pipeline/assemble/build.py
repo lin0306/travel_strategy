@@ -629,7 +629,29 @@ def sync_district_tree() -> int:
             matched += 1
             counts.append(own_n)
             counted_adcodes.add(own_adcode)
+            # ★★ 省自身也算"已匹配到"（2026-11-27）。漏了这一行，③ 段会把已收录的
+            #   直辖市 / 特别行政区当成"树里没有节点的县级城市"，**补挂到它自己的
+            #   children 里** ⇒ 每跑一次 build 就多一枚同 adcode 的影子（poiCount 双计
+            #   58→116），前端同一 adcode 出现两行、徽标后写覆盖先写 ⇒「香港 0」。
+            matched_adcodes.add(own_adcode)
         prov["level"] = "province"
+
+        # ★★★ 摘掉"本体镜像"子节点（2026-11-27 用户：「省市区的数值显示不一致」——
+        #   截图里深圳 67 / 香港 0）。腾讯的树里这 6 个自辖省（北京/天津/上海/重庆/
+        #   香港/澳门）的 children 都夹着一枚与自己**同 adcode、同名、poiCount=0** 的节点
+        #   （如 `110000` 的 children 里有 `{adcode:'110000', name:'北京'}`）。
+        #   它在树里零信息量（省自己就是那一笔），留着却会被前端当成"另一个市"：
+        #   同一 adcode 出现两行（57 / 0），徽标按 adcode 落位、后写覆盖先写
+        #   ⇒ 省级档「香港 57」，退到市档就变成「香港 0」。
+        #   ⇒ 回填时直接从 children 里摘掉，`childCount`/`cityCount` 也随之对齐
+        #     （树里 `childCount` 本来就不含这枚镜像，是 children 长度虚高了一）。
+        if prov["isCity"]:
+            before = prov.get("children") or []
+            kids = [c for c in before if str(c.get("adcode") or "") != own_adcode]
+            if len(kids) != len(before):
+                print(f"  摘掉本体镜像子节点：{prov.get('name')}({own_adcode}) "
+                      f"{len(before)} → {len(kids)}")
+            prov["children"] = kids
 
         for child in prov.get("children") or []:
             cid, n = lookup(child.get("adcode"), prov.get("name"), child.get("name"))
@@ -671,6 +693,11 @@ def sync_district_tree() -> int:
             None,
         )
         if prov is None:
+            continue
+        # ★ 第三道保险：省自身**永远**不该被补挂成自己的下级（判据见 ② 里那行
+        #   `matched_adcodes.add(own_adcode)`）。这里再挡一次，防止历史存档里的
+        #   脏数据被 `by_adcode` 带出来重新长回去。
+        if adcode == str(prov.get("adcode") or ""):
             continue
         info = city_info.get(adcode) or {}
         prov.setdefault("children", []).append({

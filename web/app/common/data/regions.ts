@@ -146,15 +146,38 @@ export async function loadAllCityRows(): Promise<CityRowWithParent[]> {
   const out: CityRowWithParent[] = []
   for (const p of tree.provinces) {
     if (p.isCity) {
-      out.push({
-        adcode: p.adcode,
-        name: p.name,
-        cityId: p.cityId,
-        center: p.center,
-        poiCount: p.cityId !== null ? p.poiCount : null,
-        provinceAdcode: p.adcode,
-        provinceName: p.name,
-      })
+      /**
+       * ★★★ 自辖省的下级里，**与省同 adcode 的那一枚是"本体镜像"**，一定要略过
+       *   （2026-11-27 用户：「省市区的数值显示不一致」，截图里深圳 67 / 香港 0）。
+       *
+       *   腾讯给的树里，北京 / 天津 / 上海 / 重庆 / 香港 / 澳门 这 6 个的 `children`
+       *   都夹着一枚**与自己同 adcode、同名、`poiCount` 为 0** 的节点
+       *   （如 `110000` 的 children 里有 `{adcode:'110000', name:'北京', poiCount:0}`）。
+       *   它和下面这段"把已收录的下级也 push 进清单"一撞，就变成**同一 adcode 两行**：
+       *   省自己 `57` + 镜像 `0`。徽标按 adcode 落位，后写的那行覆盖前者 ⇒
+       *   省级档「香港 57」，退到市档变「香港 0」—— 数字凭空归零。
+       *
+       *   ★ 别改成"有 poiCount 才 push"来自保：镜像的 poiCount 恰好就是 0，
+       *     那样会把真·0 景点的新城也一并吞掉。判据只能是 **adcode 相同**。
+       */
+      const mirror = (c: { adcode: string }) => c.adcode === p.adcode
+      const contained = (p.children ?? []).filter((c) => c.cityId && !mirror(c))
+      /**
+       * ★★ 省自身未收录、但下级有已收录的（中国台湾 → `711000` 台北）⇒
+       *   **不 push 省自己**。否则台湾岛上会同时挂「台湾 —」（灰）和「台北 57」，
+       *   读起来像"台湾没收录"；真相是收的是台北这一座城（2026-11-27 同批修）。
+       */
+      if (p.cityId !== null || contained.length === 0) {
+        out.push({
+          adcode: p.adcode,
+          name: p.name,
+          cityId: p.cityId,
+          center: p.center,
+          poiCount: p.cityId !== null ? p.poiCount : null,
+          provinceAdcode: p.adcode,
+          provinceName: p.name,
+        })
+      }
       /**
        * ★★ 自辖省的 children 里**被收录的那一个**也要进清单（2026-11-26）。
        *   中国台湾收的是 `711000` 台北，省节点自己 `cityId` 是 `null` ⇒
@@ -163,8 +186,7 @@ export async function loadAllCityRows(): Promise<CityRowWithParent[]> {
        *   ⇒ 只挑 `cityId !== null` 的：北京的 16 个区全是 `null`，一枚都不会进
        *     （那条"区被当成市"的老坑因此不受影响）。
        */
-      for (const c of p.children ?? []) {
-        if (!c.cityId) continue
+      for (const c of contained) {
         out.push({
           adcode: c.adcode,
           name: c.name,
